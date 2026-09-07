@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<template id="__bundler_thumbnail" data-bg-color="#ffffff">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#ffffff"/>
+    <rect x="300" y="200" width="160" height="213" fill="#ececec"/>
+    <rect x="520" y="200" width="160" height="213" fill="#ececec"/>
+    <rect x="740" y="180" width="160" height="213" fill="#d9d9d9"/>
+  </svg>
+</template>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; scrollbar-width: none; -ms-overflow-style: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  a { color: #111111; text-decoration: none; }
+  a:hover { color: #111111; }
+</style>
+<script src="./image-slot.js"></script>
+</helmet>
+<div style="{{ vars }}">
+  <div style="background: #ffffff; padding: 40px 24px 96px; box-sizing: border-box;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <header style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; padding-bottom: 56px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #111111;">
+        <span style="font-weight: 500;">Your Name</span>
+        <a href="mailto:hello@example.com" style="color: #8a8a8a;" style-hover="color: #111111;">hello@example.com</a>
+      </header>
+      <div ref="{{ gridRef }}" style="display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--gap, 40px);">
+        <a href="#" onClick="{{ open }}" style="display: block; position: relative; aspect-ratio: var(--ratio, 3 / 4); background: #fbfbfb; cursor: zoom-in; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: 0 var(--lift, 14px) var(--blur, 60px) rgba(0, 0, 0, var(--alpha, 0.14));">
+          <image-slot id="proj-1" shape="rect" fit="cover" placeholder="project 01"></image-slot>
+        </a>
+        <a href="#" onClick="{{ open }}" style="display: block; position: relative; aspect-ratio: var(--ratio, 3 / 4); background: #fbfbfb; cursor: zoom-in; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: 0 var(--lift, 14px) var(--blur, 60px) rgba(0, 0, 0, var(--alpha, 0.14));">
+          <image-slot id="proj-2" shape="rect" fit="cover" placeholder="project 02"></image-slot>
+        </a>
+        <a href="#" onClick="{{ open }}" style="display: block; position: relative; aspect-ratio: var(--ratio, 3 / 4); background: #fbfbfb; cursor: zoom-in; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: 0 var(--lift, 14px) var(--blur, 60px) rgba(0, 0, 0, var(--alpha, 0.14));">
+          <image-slot id="proj-3" shape="rect" fit="cover" placeholder="project 03"></image-slot>
+        </a>
+        <a href="#" onClick="{{ open }}" style="display: block; position: relative; aspect-ratio: var(--ratio, 3 / 4); background: #fbfbfb; cursor: zoom-in; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: 0 var(--lift, 14px) var(--blur, 60px) rgba(0, 0, 0, var(--alpha, 0.14));">
+          <image-slot id="proj-4" shape="rect" fit="cover" placeholder="project 04"></image-slot>
+        </a>
+        <a href="#" onClick="{{ open }}" style="display: block; position: relative; aspect-ratio: var(--ratio, 3 / 4); background: #fbfbfb; cursor: zoom-in; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: 0 var(--lift, 14px) var(--blur, 60px) rgba(0, 0, 0, var(--alpha, 0.14));">
+          <image-slot id="proj-5" shape="rect" fit="cover" placeholder="project 05"></image-slot>
+        </a>
+        <a href="#" onClick="{{ open }}" style="display: block; position: relative; aspect-ratio: var(--ratio, 3 / 4); background: #fbfbfb; cursor: zoom-in; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: 0 var(--lift, 14px) var(--blur, 60px) rgba(0, 0, 0, var(--alpha, 0.14));">
+          <image-slot id="proj-6" shape="rect" fit="cover" placeholder="project 06"></image-slot>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div ref="{{ scrimRef }}" onClick="{{ close }}" style="position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 40; cursor: zoom-out; transition: opacity 560ms cubic-bezier(0.16, 1, 0.3, 1);"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;tileShape&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;portrait&quot;, &quot;square&quot;, &quot;landscape&quot;], &quot;default&quot;: &quot;portrait&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Grid&quot; },
+  &quot;columns&quot;: { &quot;editor&quot;: &quot;int&quot;, &quot;default&quot;: 3, &quot;min&quot;: 2, &quot;max&quot;: 4, &quot;step&quot;: 1, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Grid&quot; },
+  &quot;gridGap&quot;: { &quot;editor&quot;: &quot;int&quot;, &quot;default&quot;: 40, &quot;min&quot;: 8, &quot;max&quot;: 96, &quot;step&quot;: 4, &quot;unit&quot;: &quot;px&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Grid&quot; },
+  &quot;hoverLift&quot;: { &quot;editor&quot;: &quot;int&quot;, &quot;default&quot;: 14, &quot;min&quot;: 0, &quot;max&quot;: 40, &quot;step&quot;: 1, &quot;unit&quot;: &quot;px&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Hover&quot; },
+  &quot;shadowSpread&quot;: { &quot;editor&quot;: &quot;int&quot;, &quot;default&quot;: 60, &quot;min&quot;: 10, &quot;max&quot;: 140, &quot;step&quot;: 5, &quot;unit&quot;: &quot;px&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Hover&quot; },
+  &quot;shadowStrength&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 0.14, &quot;min&quot;: 0, &quot;max&quot;: 0.4, &quot;step&quot;: 0.01, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Hover&quot; }
+}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.gridRef = React.createRef();
+    this.scrimRef = React.createRef();
+    this.activeEl = null;
+    this.spacer = null;
+    this.onKey = (e) => { if (e.key === "Escape") this.close(); };
+    this.onResize = () => { if (this.activeEl) this.close(); };
+  }
+
+  componentDidMount() {
+    window.addEventListener("keydown", this.onKey);
+    window.addEventListener("resize", this.onResize);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener("keydown", this.onKey);
+    window.removeEventListener("resize", this.onResize);
+  }
+
+  open = (e) => {
+    e.preventDefault();
+    if (this.activeEl) { this.close(); return; }
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+
+    const spacer = document.createElement("div");
+    spacer.style.width = r.width + "px";
+    spacer.style.height = r.height + "px";
+    el.parentNode.insertBefore(spacer, el);
+    this.spacer = spacer;
+
+    el.style.transition = "none";
+    el.style.position = "fixed";
+    el.style.left = r.left + "px";
+    el.style.top = r.top + "px";
+    el.style.width = r.width + "px";
+    el.style.height = r.height + "px";
+    el.style.aspectRatio = "auto";
+    el.style.margin = "0";
+    el.style.zIndex = "50";
+    el.style.cursor = "zoom-out";
+    this.activeEl = el;
+
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const pad = vw < 700 ? 24 : 72;
+    const s = Math.min((vw - pad * 2) / r.width, (vh - pad * 2) / r.height);
+    const dx = vw / 2 - (r.left + r.width / 2);
+    const dy = vh / 2 - (r.top + r.height / 2);
+
+    requestAnimationFrame(() => {
+      el.style.transition = "transform 620ms cubic-bezier(0.16,1,0.3,1), box-shadow 620ms cubic-bezier(0.16,1,0.3,1)";
+      el.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + s + ")";
+      el.style.boxShadow = "0 24px 80px rgba(0,0,0,0.16)";
+      const scrim = this.scrimRef.current;
+      if (scrim) { scrim.style.opacity = "0.96"; scrim.style.pointerEvents = "auto"; }
+    });
+  };
+
+  close = () => {
+    const el = this.activeEl;
+    if (!el) return;
+    this.activeEl = null;
+    el.style.transform = "none";
+    el.style.boxShadow = "0 0 0 rgba(0,0,0,0)";
+    const scrim = this.scrimRef.current;
+    if (scrim) { scrim.style.opacity = "0"; scrim.style.pointerEvents = "none"; }
+    const spacer = this.spacer;
+    this.spacer = null;
+    window.setTimeout(() => {
+      el.style.transition = "";
+      el.style.position = "relative";
+      el.style.left = el.style.top = el.style.width = el.style.height = "";
+      el.style.aspectRatio = el.style.margin = el.style.zIndex = "";
+      el.style.transform = el.style.boxShadow = "";
+      el.style.cursor = "zoom-in";
+      if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
+    }, 640);
+  };
+
+  renderVals() {
+    const p = this.props;
+    const ratios = { portrait: "3 / 4", square: "1 / 1", landscape: "4 / 3" };
+    return {
+      open: this.open,
+      close: this.close,
+      gridRef: this.gridRef,
+      scrimRef: this.scrimRef,
+      vars: {
+        "--ratio": ratios[p.tileShape] || ratios.portrait,
+        "--cols": p.columns ?? 3,
+        "--lift": (p.hoverLift ?? 14) + "px",
+        "--blur": (p.shadowSpread ?? 60) + "px",
+        "--alpha": p.shadowStrength ?? 0.14,
+        "--gap": (p.gridGap ?? 40) + "px",
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

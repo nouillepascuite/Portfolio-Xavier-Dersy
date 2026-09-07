@@ -36,8 +36,19 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
   scroll, at common screen sizes.
 
 ## Hosting
-- Not yet deployed. When it is, note the host and URL here.
+- **Railway**: https://portfolio-xavier-dersy-production.up.railway.app
+- Static site served via `npx serve` (see `package.json`'s `start` script) —
+  Railway's Nixpacks builder detects Node from `package.json` and runs it.
+- Deploy with `railway up --ci` from the project root once linked
+  (`railway status` to check the link, `railway init` if not yet linked).
 
 ## Status
-Waiting on the Claude Design project to be copied in — no layout, sections,
-or content defined yet.
+Imported from Claude Design and deployed: `index.html` (renamed from
+`Portfolio.dc.html`) is a 6-slot project grid with a zoom-to-expand
+lightbox, `image-slot.js` handles per-tile image uploads, `support.js` is
+the Claude Design runtime. `Portfolio-export.dc.html` is an alternate wider
+layout, not currently deployed.
+
+Known limitation: `image-slot.js`'s drag-and-drop upload persistence only
+works inside Claude Design's own preview (`window.omelette` bridge) — on
+Railway the slots are read-only. Header still has placeholder name/email.

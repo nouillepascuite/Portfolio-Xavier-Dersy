@@ -18,6 +18,23 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 - Prefer small, verifiable edits: after a change, confirm the page still
   fits one screen with no scroll before moving on.
 
+## Best practices for AI-assisted changes
+- **Verify, don't assume.** Before reporting that something works, matches a
+  reference, or is deployed, actually check it — load the page, read the
+  real DOM/computed output, run the code — rather than declaring success
+  from inference or memory alone.
+- **Don't invent unspecified content or structure.** If a detail isn't
+  given (copy, an extra UI element, a design nuance), leave a clearly
+  labeled placeholder or ask — don't fabricate it and present it as if it
+  were part of the spec.
+- **Confirm before anything destructive or hard to reverse**: deleting
+  files or git history, force-pushing, discarding uncommitted work,
+  deleting or unpublishing a hosted repo.
+- **Keep diffs small and readable.** Prefer focused, targeted edits over
+  rewriting more than what was asked for.
+- **Re-check the core constraint after every change**: one page, no
+  scroll, at common screen sizes.
+
 ## Hosting
 - Not yet deployed. When it is, note the host and URL here.
 

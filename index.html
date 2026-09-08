@@ -25,7 +25,7 @@
         <span style="font-weight: 500;">Your Name</span>
         <a href="mailto:hello@example.com" style="color: #8a8a8a;" style-hover="color: #111111;">hello@example.com</a>
       </header>
-      <div ref="{{ gridRef }}" style="display: grid; --cardw: calc((600px - (var(--cols, 3) - 1) * var(--gap, 20px)) / var(--cols, 3)); --h: clamp(calc(var(--cardw) * 1.15), calc((100dvh - 170px - var(--gap, 20px) - var(--buf, 24px)) / 2), calc(var(--cardw) * 1.5)); grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--gap, 20px);">
+      <div ref="{{ gridRef }}" style="display: grid; --cardw: calc((600px - (var(--cols, 3) - 1) * var(--gap, 20px)) / var(--cols, 3)); --h: clamp(calc(var(--cardw) * 1.15), calc((100dvh - 112px - var(--gap, 20px) - var(--buf, 24px)) / 2), calc(var(--cardw) * 2.1)); grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--gap, 20px);">
         <div style="display: block; position: relative; height: var(--h); background: #fbfbfb; cursor: default; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
           <image-slot id="proj-1" shape="rect" fit="cover" placeholder="project 01" src="images/Marketing%20Assets-selection.png"></image-slot>
         </div>

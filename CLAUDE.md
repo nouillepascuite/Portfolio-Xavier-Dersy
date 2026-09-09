@@ -3,8 +3,12 @@
 Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 
 ## Constraints
-- **One page, no scrolling.** Everything must fit in the viewport at once —
-  no vertical or horizontal scroll on any supported screen size.
+- **One page, no scrolling — with a tradeoff.** The grid uses fixed 291×420px
+  cards (content width fixed at 913px = 3×291 + 2×20 gap), a deliberate
+  choice over the earlier fully-responsive sizing. No-scroll only holds
+  above roughly ~913px viewport width and ~900px height; narrower/shorter
+  windows will scroll. Keep this in mind before changing card size, column
+  count, or gap — those all shift the width/height that no-scroll depends on.
 - Single self-contained HTML file (plus its Claude Design runtime script,
   if the export includes one) — no build step, no framework, no backend.
 
@@ -43,12 +47,23 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
   (`railway status` to check the link, `railway init` if not yet linked).
 
 ## Status
-Imported from Claude Design and deployed: `index.html` (renamed from
-`Portfolio.dc.html`) is a 6-slot project grid with a zoom-to-expand
-lightbox, `image-slot.js` handles per-tile image uploads, `support.js` is
-the Claude Design runtime. `Portfolio-export.dc.html` is an alternate wider
-layout, not currently deployed.
+`index.html` (renamed from `Portfolio.dc.html`) is a 6-slot project grid,
+fixed 291×420px cards, 913px content width. Header shows real name/email
+(Xavier Dersy). Cards are non-interactive on click (normal cursor, no
+zoom/lightbox — that interaction was deliberately removed); they still have
+a layered hover shadow + lift effect. `image-slot.js` handles per-tile
+images, `support.js` is the Claude Design runtime.
+
+Project slots filled so far: proj-1 "Where Am I Going", proj-2 "Brave
+Hearts for Ukraine", proj-3 "What Can I Cook?". proj-4 through proj-6 are
+still empty placeholders.
+
+`Portfolio-export.dc.html` has drifted significantly from `index.html`
+(still has the old lightbox code, placeholder name/email, different
+dimensions) — treat it as a stale fork, not a current alternate layout,
+until/unless it's deliberately brought back in sync.
 
 Known limitation: `image-slot.js`'s drag-and-drop upload persistence only
 works inside Claude Design's own preview (`window.omelette` bridge) — on
-Railway the slots are read-only. Header still has placeholder name/email.
+Railway the slots are read-only; new images need to be added by editing
+`index.html`'s `src` attributes directly and committing the file.

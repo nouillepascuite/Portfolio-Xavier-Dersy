@@ -49,10 +49,15 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 ## Status
 `index.html` (renamed from `Portfolio.dc.html`) is a 6-slot project grid,
 fixed 291×420px cards, 913px content width. Header shows real name/email
-(Xavier Dersy). Cards are non-interactive on click (normal cursor, no
-zoom/lightbox — that interaction was deliberately removed); they still have
-a layered hover shadow + lift effect. `image-slot.js` handles per-tile
-images, `support.js` is the Claude Design runtime.
+(Xavier Dersy). Cards keep their layered hover shadow + lift effect, and
+clicking one morphs it (a FLIP-style position/size animation, not a reused
+"card zoom" — the earlier click-to-zoom lightbox was removed and this is a
+distinct interaction) into a fixed 1390×868px empty/white frame with a
+subtle "Close" control top-left; the frame scales down proportionally
+(preserving aspect ratio) on viewports smaller than ~1438×916 so it always
+stays fully on-screen. Frame content is intentionally blank — no per-project
+detail content has been added yet. `image-slot.js` handles per-tile images,
+`support.js` is the Claude Design runtime.
 
 Project slots filled so far: proj-1 "Where Am I Going", proj-2 "Brave
 Hearts for Ukraine", proj-3 "What Can I Cook?". proj-4 through proj-6 are

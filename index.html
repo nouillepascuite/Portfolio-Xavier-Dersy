@@ -47,7 +47,7 @@
       </div>
     </div>
   </div>
-  <div ref="{{ scrimRef }}" onClick="{{ close }}" style="position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);"></div>
+  <div ref="{{ scrimRef }}" onClick="{{ close }}" style="position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 900ms cubic-bezier(0.29, 0.88, 0.29, 1);"></div>
   <div ref="{{ frameRef }}" style="position: fixed; background: #ffffff; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
     <button type="button" onClick="{{ close }}" style="position: absolute; top: 24px; left: 24px; padding: 4px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
   </div>
@@ -64,9 +64,9 @@
 const FRAME_W = 1390;
 const FRAME_H = 868;
 const FRAME_MARGIN = 24;
-const OPEN_MS = 300;
-const CLOSE_MS = 300;
-const EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+const OPEN_MS = 900;
+const CLOSE_MS = 900;
+const EASE = "cubic-bezier(0.29, 0.88, 0.29, 1)";
 
 class Component extends DCLogic {
   constructor(props) {

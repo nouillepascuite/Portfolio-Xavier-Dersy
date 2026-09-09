@@ -47,7 +47,7 @@
       </div>
     </div>
   </div>
-  <div ref="{{ scrimRef }}" onClick="{{ close }}" style="position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 1400ms cubic-bezier(0.65, 0, 0.35, 1);"></div>
+  <div ref="{{ scrimRef }}" onClick="{{ close }}" style="position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 1400ms cubic-bezier(0.45, 0, 0.55, 1);"></div>
   <div ref="{{ frameRef }}" style="position: fixed; background: #ffffff; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
     <button type="button" onClick="{{ close }}" style="position: absolute; top: 24px; left: 24px; padding: 4px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
   </div>
@@ -66,7 +66,7 @@ const FRAME_H = 868;
 const FRAME_MARGIN = 24;
 const OPEN_MS = 1400;
 const CLOSE_MS = 1400;
-const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+const EASE = "cubic-bezier(0.45, 0, 0.55, 1)";
 
 class Component extends DCLogic {
   constructor(props) {

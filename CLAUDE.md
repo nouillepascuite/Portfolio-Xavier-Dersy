@@ -25,6 +25,16 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
   Vertically, the page holds no-scroll down to a measured ~638px viewport
   height. Keep this in mind before changing card size/gap or the 1000px
   figure — they all derive from and must stay consistent with each other.
+- **Gotcha already hit once, don't reintroduce it:** the header's own
+  `max-width: 1000px; margin: 0 auto` wrapper needs an explicit `width:
+  100%` too. Without it, being a flex item of the outer `flex-direction:
+  column` wrapper combined with auto margins makes it shrink to its content
+  width instead of stretching to 1000px (per spec, auto cross-axis margins
+  suppress flex stretch) — the box then centers itself independently,
+  landing nowhere near the cards' left edge even though nothing *looks*
+  obviously wrong until you measure it. If the header ever drifts
+  out of alignment with card 1 again after touching the outer flex
+  wrapper, check this first.
 - `scroll-snap-type`/`scroll-snap-align` were tried and removed: snapping
   actively fights the "centered, not flush" goal — browsers proactively
   adjust the initial scroll position to snap the first snap-aligned card

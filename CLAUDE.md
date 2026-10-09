@@ -88,16 +88,29 @@ real name/email (Xavier Dersy). Cards keep their layered hover shadow +
 lift effect, and
 clicking one morphs it (a FLIP-style position/size animation, not a reused
 "card zoom" — the earlier click-to-zoom lightbox was removed and this is a
-distinct interaction) into a fixed 1390×868px empty/white frame with a
-subtle "Close" control top-left; the frame scales down proportionally
-(preserving aspect ratio) on viewports smaller than ~1438×916 so it always
-stays fully on-screen. Frame content is intentionally blank — no per-project
-detail content has been added yet. `image-slot.js` handles per-tile images,
-`support.js` is the Claude Design runtime.
+distinct interaction) into a fixed 1390×868px frame with a subtle "Close"
+control top-left; the frame scales down proportionally (preserving aspect
+ratio) on viewports smaller than ~1438×916 so it always stays fully
+on-screen. `image-slot.js` handles per-tile images, `support.js` is the
+Claude Design runtime.
 
-Project slots filled so far: proj-1 "Where Am I Going", proj-2 "Brave
-Hearts for Ukraine", proj-3 "What Can I Cook?", proj-4 (sparkles icon).
-proj-5 and proj-6 are still empty placeholders.
+The frame shows two stacked, crossfading `<img>` layers (both
+`object-fit: cover`): a base layer (the clicked card's own thumbnail, read
+generically from its `<image-slot src="...">` attribute via
+`getCardThumbUrl()` — not hardcoded per card) and a detail layer (a bigger
+picture, set via a `data-image="..."` attribute on the card, currently only
+on proj-1). The base layer snaps to match the card instantly at click time
+(so there's no white flash), then crossfades into the detail picture in
+sync with the frame's own grow/shrink transition and easing — same duration
+if a detail picture exists, half duration fading to blank if not (most
+projects still have no detail picture, so their frame opens with a quick
+thumbnail flourish and settles to blank, not a dead white box for the whole
+animation). Add a project's detail picture by setting `data-image` on its
+card div; the base/thumbnail layer needs no per-project wiring at all.
+
+Project slots filled so far: proj-1 "Where Am I Going" (has a detail
+picture), proj-2 "Brave Hearts for Ukraine", proj-3 "What Can I Cook?",
+proj-4 (sparkles icon). proj-5 and proj-6 are still empty placeholders.
 
 `Portfolio-export.dc.html` has drifted significantly from `index.html`
 (still has the old lightbox code, placeholder name/email, different

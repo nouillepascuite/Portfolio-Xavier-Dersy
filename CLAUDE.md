@@ -16,6 +16,12 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
   collapses to 0 and cards start flush left — a graceful fallback, not a
   bug). No visible scrollbar, no edge-fade hint — by design — and the page
   itself never gains a horizontal scrollbar regardless of viewport width.
+  The row is also centered *vertically*: the outer wrapper is a
+  `min-height: 100vh` flex column (header pinned at its natural size via
+  `flex-shrink: 0`, row wrapped in a `flex: 1; align-items: center` div),
+  so there's roughly equal whitespace above/below the cards whenever the
+  viewport is taller than the content needs — not centered in the full
+  viewport ignoring the header, but centered in the space *below* it.
   Vertically, the page holds no-scroll down to a measured ~638px viewport
   height. Keep this in mind before changing card size/gap or the 1000px
   figure — they all derive from and must stay consistent with each other.

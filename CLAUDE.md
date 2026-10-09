@@ -3,18 +3,28 @@
 Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 
 ## Constraints
-- **One horizontally-scrollable row, fixed-size cards.** All 6 project
-  cards (fixed 291×420px) are laid out in a single row (natural width
-  1846px = 6×291 + 5×20 gap) instead of wrapping to multiple rows. The
-  shared header+row wrapper's max-width is 1846px, so above ~1894px
-  viewport width (1846 + 48px outer padding) all 6 cards show with zero
-  scrolling; narrower than that, the row scrolls horizontally (drag/
-  trackpad swipe, no visible scrollbar, no edge-fade hint — by design) while
-  the page itself never gains a horizontal scrollbar. Vertically, the page
-  holds no-scroll down to a measured ~598px viewport height — much more
-  comfortable than the old two-row layout's ~900px floor. Keep this in mind
-  before changing card size or gap — those shift the 1846px figure (and the
-  1894px/598px thresholds) everything else derives from.
+- **First 3 cards centered on screen, rest spill off the right edge.**
+  All 6 project cards (fixed 320×460px) are laid out in a single
+  horizontally-scrollable row. Unlike a typical "fits or scrolls" layout,
+  cards 4-6 are *always* reached by scrolling, by design — only the first
+  3 (natural width 1000px = 3×320 + 2×20 gap) are meant to be visible and
+  centered on load. The header sits in its own `max-width: 1000px;
+  margin: 0 auto` box (matching that 3-card width); the row is a separate,
+  full-width sibling with `padding-left: max(0px, calc((100% - 1000px) /
+  2))`, which centers card 1's left edge under the header whenever the
+  viewport is wide enough (≥ ~1048px; narrower than that, the padding
+  collapses to 0 and cards start flush left — a graceful fallback, not a
+  bug). No visible scrollbar, no edge-fade hint — by design — and the page
+  itself never gains a horizontal scrollbar regardless of viewport width.
+  Vertically, the page holds no-scroll down to a measured ~638px viewport
+  height. Keep this in mind before changing card size/gap or the 1000px
+  figure — they all derive from and must stay consistent with each other.
+- `scroll-snap-type`/`scroll-snap-align` were tried and removed: snapping
+  actively fights the "centered, not flush" goal — browsers proactively
+  adjust the initial scroll position to snap the first snap-aligned card
+  flush against the scrollport edge, which overrides the centering padding
+  before the user ever scrolls. Don't re-add scroll-snap without re-testing
+  that the initial centered position survives a fresh page load.
 - The row uses `overflow-x: auto`, which per the CSS spec also forces
   `overflow-y` to compute as `auto` (can't scroll one axis while leaving the
   other truly `visible`) — the row has extra `padding-top`/`padding-bottom`
@@ -64,11 +74,12 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 
 ## Status
 `index.html` (renamed from `Portfolio.dc.html`) is a 6-slot project row
-(single horizontal row, not a wrapping multi-row grid), fixed 291×420px
-cards, 1846px natural/no-scroll content width — scrolls horizontally (no
-visible scrollbar) below that. Header shows real name/email (Xavier Dersy)
-and shares the same (wider) column as the row. Cards keep their layered
-hover shadow + lift effect, and
+(single horizontal row, not a wrapping multi-row grid), fixed 320×460px
+cards. The first 3 are centered on screen (under the header, in a shared
+1000px-wide visual column); cards 4-6 spill off the right edge and are
+always reached by horizontal scroll (no visible scrollbar). Header shows
+real name/email (Xavier Dersy). Cards keep their layered hover shadow +
+lift effect, and
 clicking one morphs it (a FLIP-style position/size animation, not a reused
 "card zoom" — the earlier click-to-zoom lightbox was removed and this is a
 distinct interaction) into a fixed 1390×868px empty/white frame with a

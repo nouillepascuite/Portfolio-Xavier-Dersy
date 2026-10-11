@@ -16,20 +16,32 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
   collapses to 0 and cards start flush left — a graceful fallback, not a
   bug). No visible scrollbar, no edge-fade hint — by design — and the page
   itself never gains a horizontal scrollbar regardless of viewport width.
-  The row sits directly below the header with a small, fixed gap (the
-  header's own `padding-bottom: 14px`) — not vertically centered in the
-  viewport. (A version of this page briefly tried vertical-centering the
-  row in the leftover space below the header via a flex column + `flex: 1;
-  align-items: center` wrapper; it was reverted because that gap grows
-  with viewport height — up to 300px+ on a tall window — which reads as
-  "floating in the middle of the screen," not "a small space between the
-  header and the cards." If vertical centering is wanted again, re-derive
-  it rather than copying that approach verbatim; it also caused the
-  flex-stretch gotcha below, which no longer applies as of this revert but
-  would resurface.) Vertically, the page holds no-scroll down to a
-  measured ~638px viewport height. Keep this in mind before changing card
-  size/gap or the 1000px figure — they all derive from and must stay
-  consistent with each other.
+  The header+row are centered *together as one block* vertically in the
+  viewport (`justify-content: center` on the outer `min-height: 100vh`
+  flex column), with the small gap between them staying fixed (the
+  header's own `padding-bottom: 14px`) regardless of viewport height —
+  the whole composition shifts down to stay centered, the internal
+  header-to-cards spacing never stretches. (An earlier version centered
+  only the row in the leftover space below a top-pinned header via a
+  `flex: 1; align-items: center` wrapper around just the row — that grew
+  the header-to-cards gap with viewport height, up to 300px+ on a tall
+  window, which read as the cards floating away from the header rather
+  than the two moving together. `justify-content: center` on the shared
+  outer wrapper is the fix: it centers the sequence of children as a
+  group, preserving their internal spacing, instead of centering one
+  child's size within its own separately-reserved space.) Vertically, the
+  page holds no-scroll down to a measured ~638px viewport height. Keep
+  this in mind before changing card size/gap or the 1000px figure — they
+  all derive from and must stay consistent with each other.
+- **Gotcha, already hit twice:** the header's `max-width: 1000px; margin:
+  0 auto` wrapper needs an explicit `width: 100%` too, whenever it's a
+  flex item of the outer column wrapper. Without it, auto cross-axis
+  margins suppress flex stretch per spec, so the box shrinks to its
+  content width and centers itself independently — landing nowhere near
+  the cards' left edge, with nothing *visibly* wrong until you measure
+  it. Already in place now; if the header ever drifts out of horizontal
+  alignment with card 1 again after touching the outer flex wrapper,
+  check this first before anything else.
 - `scroll-snap-type`/`scroll-snap-align` were tried and removed: snapping
   actively fights the "centered, not flush" goal — browsers proactively
   adjust the initial scroll position to snap the first snap-aligned card

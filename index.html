@@ -53,7 +53,7 @@
   <div ref="{{ frameRef }}" style="position: fixed; background: #ffffff; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
     <img ref="{{ frameThumbRef }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;" />
     <img ref="{{ frameImgRef }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;" />
-    <button type="button" onClick="{{ close }}" style="position: absolute; top: 24px; left: 24px; padding: 4px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
+    <button type="button" onClick="{{ close }}" style="position: absolute; top: 24px; left: 24px; padding: 12px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
   </div>
 </div>
 </x-dc>
@@ -67,6 +67,8 @@
 const FRAME_W = 1390;
 const FRAME_H = 868;
 const FRAME_MARGIN = 24;
+const MOBILE_BREAKPOINT = 700;
+const MOBILE_FRAME_MARGIN = 16;
 const OPEN_MS = 900;
 const CLOSE_MS = 900;
 const EASE = "cubic-bezier(0.29, 0.88, 0.29, 1)";
@@ -103,6 +105,10 @@ class Component extends DCLogic {
 
   computeFrameTarget() {
     const vw = window.innerWidth, vh = window.innerHeight;
+    if (vw < MOBILE_BREAKPOINT) {
+      const w = vw - MOBILE_FRAME_MARGIN * 2, h = vh - MOBILE_FRAME_MARGIN * 2;
+      return { w, h, left: MOBILE_FRAME_MARGIN, top: MOBILE_FRAME_MARGIN };
+    }
     const maxW = vw - FRAME_MARGIN * 2, maxH = vh - FRAME_MARGIN * 2;
     const scale = Math.min(maxW / FRAME_W, maxH / FRAME_H, 1);
     const w = FRAME_W * scale, h = FRAME_H * scale;

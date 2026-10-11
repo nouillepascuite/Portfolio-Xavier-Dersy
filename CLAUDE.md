@@ -108,8 +108,16 @@ clicking one morphs it (a FLIP-style position/size animation, not a reused
 distinct interaction) into a fixed 1390×868px frame with a subtle "Close"
 control top-left; the frame scales down proportionally (preserving aspect
 ratio) on viewports smaller than ~1438×916 so it always stays fully
-on-screen. `image-slot.js` handles per-tile images, `support.js` is the
-Claude Design runtime.
+on-screen. **Below `MOBILE_BREAKPOINT` (700px viewport width),
+`computeFrameTarget()` ignores the 1390×868 landscape aspect ratio entirely
+and returns a near-full-screen rect instead** (`MOBILE_FRAME_MARGIN`, 16px,
+on all sides) — the landscape-scale-to-fit math produces a tiny,
+badly-proportioned box on a narrow portrait phone screen (confirmed: ~342×213
+on a 390px-wide viewport, floating in a sea of white space), so mobile gets
+its own branch rather than trying to force one shape to fit both cases. The
+Close button's tap target was also enlarged (`padding: 12px`, was `4px`) for
+touch. `image-slot.js` handles per-tile images, `support.js` is the Claude
+Design runtime.
 
 The frame shows two stacked, crossfading `<img>` layers (both
 `object-fit: cover`): a base layer (the clicked card's own thumbnail, read

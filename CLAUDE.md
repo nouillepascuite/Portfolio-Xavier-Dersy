@@ -42,6 +42,25 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
   it. Already in place now; if the header ever drifts out of horizontal
   alignment with card 1 again after touching the outer flex wrapper,
   check this first before anything else.
+- **Responsive layout mechanism.** This file is pure inline styles (the DC
+  template convention) with one small `<style>` block in `<helmet>` for
+  global rules — there's no stylesheet to put normal responsive classes
+  in. The pattern used for desktop/mobile differences: CSS custom
+  properties defined at `:root` with desktop defaults, overridden inside
+  a single `@media (max-width: 699px)` block (matching the JS
+  `MOBILE_BREAKPOINT = 700` used for the frame, so "mobile" means the
+  same threshold everywhere), then consumed via `var(--x, fallback)`
+  inside the inline styles that need to differ — e.g. `--row-flex-direction`
+  (row → column), `--card-width` (320px → `min(420px, calc(100vw - 48px))`),
+  `--outer-justify-content` (center → flex-start). For plain numeric
+  literals that just need to be zeroed on mobile rather than swapped for a
+  different value (the row's shadow-clip-buffer padding/margins, the
+  desktop-centering `padding-left` calc), a single `--desktop-only: 1 → 0`
+  toggle is multiplied into the `calc()` instead of defining a named
+  property per value. Follow this same pattern for future responsive
+  tweaks rather than introducing a different mechanism (inline
+  `matchMedia`-driven JS, a second stylesheet, etc.) — keeps the
+  breakpoint logic in one place.
 - `scroll-snap-type`/`scroll-snap-align` were tried and removed: snapping
   actively fights the "centered, not flush" goal — browsers proactively
   adjust the initial scroll position to snap the first snap-aligned card
@@ -96,13 +115,18 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
   (`railway status` to check the link, `railway init` if not yet linked).
 
 ## Status
-`index.html` (renamed from `Portfolio.dc.html`) is a 6-slot project row
-(single horizontal row, not a wrapping multi-row grid), fixed 320×460px
-cards. The first 3 are centered on screen (under the header, in a shared
-1000px-wide visual column); cards 4-6 spill off the right edge and are
-always reached by horizontal scroll (no visible scrollbar). Header shows
-real name/email (Xavier Dersy). Cards keep their layered hover shadow +
-lift effect, and
+`index.html` (renamed from `Portfolio.dc.html`) is a 6-slot project grid
+that's a horizontal row on desktop and a vertical stack on mobile (see
+"Responsive layout" below for the mechanism). On desktop: fixed 320×460px
+cards, the first 3 centered on screen (under the header, in a shared
+1000px-wide visual column), cards 4-6 spilling off the right edge, always
+reached by horizontal scroll (no visible scrollbar). On mobile (< 700px
+viewport width): a single column, all 6 cards full-width (capped at
+420px) in document order, normal vertical page scroll — intentionally
+*not* respecting the desktop "no page scroll" constraint, since scrolling
+down is the native mobile pattern. Header shows real name/email (Xavier
+Dersy). Cards keep their layered hover shadow + lift effect (desktop only
+in practice — touch has no real `:hover`, see below), and
 clicking one morphs it (a FLIP-style position/size animation, not a reused
 "card zoom" — the earlier click-to-zoom lightbox was removed and this is a
 distinct interaction) into a fixed 1390×868px frame with a subtle "Close"

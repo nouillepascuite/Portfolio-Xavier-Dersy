@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@700;800&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet" />
 <style>
   html, body { margin: 0; padding: 0; background: #ffffff; scrollbar-width: none; -ms-overflow-style: none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
@@ -37,6 +37,46 @@
       --frame-tagline-size: 14px;
     }
   }
+  /* Opened-frame theme for a card with data-theme="where-am-i-going", from
+     that app's own design tokens (mockups/static/css/tokens.css): ink
+     #38201A, cream #FFF9EF, brand yellow #FFF964, sticker shadow. Unthemed
+     frames use each var()'s fallback (the portfolio's neutral look). */
+  [data-frame-theme="where-am-i-going"] {
+    /* The 2px ink outline is a shadow ring, not a border: Chrome rounds
+       border widths to whole pixels mid-transition, which grows the box a
+       pixel or two past what the zoom expects and leaves a white sliver. */
+    --frame-content-border-width: 0px;
+    --frame-content-radius: 22px;
+    --frame-content-shadow: 0 0 0 2px #38201A, 4px 4px 0 2px #38201A;
+    --frame-tagline-font: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --frame-tagline-weight: 800;
+    --frame-tagline-color: #38201A;
+    --frame-tagline-size: 22px;
+    --frame-note-font: "Newsreader", Georgia, "Times New Roman", serif;
+    --frame-note-size: 13px;
+    --frame-note-tracking: 0;
+    --frame-note-color: rgba(56, 32, 26, 0.70);
+    --frame-btn-font: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --frame-btn-weight: 700;
+    --frame-btn-size: 11px;
+    --frame-btn-tracking: 0;
+    --frame-btn-transform: none;
+    --frame-btn-color: #38201A;
+    --frame-btn-hover-color: #38201A;
+    --frame-btn-padding: 7px 14px;
+    --frame-btn-border: 2px solid #38201A;
+    --frame-btn-bg: #FFFFFF;
+    --frame-cta-padding: 7px 14px;
+    --frame-cta-border: 2px solid #38201A;
+    --frame-cta-color: #38201A;
+    --frame-cta-bg: #FFF964;
+    --frame-cta-shadow: 4px 4px 0 #38201A;
+    --frame-cta-hover-bg: #38201A;
+    --frame-cta-hover-color: #FFF9EF;
+  }
+  @media (max-width: 699px) {
+    [data-frame-theme="where-am-i-going"] { --frame-tagline-size: 17px; }
+  }
 </style>
 <script src="./image-slot.js"></script>
 </helmet>
@@ -49,7 +89,7 @@
       </header>
     </div>
     <div ref="{{ gridRef }}" id="project-row" style="display: flex; flex-direction: var(--row-flex-direction, row); align-items: center; gap: var(--gap, 20px); overflow-x: var(--row-overflow-x, auto); padding-top: calc(48px * var(--desktop-only, 1)); margin-top: calc(-48px * var(--desktop-only, 1)); padding-bottom: calc(128px * var(--desktop-only, 1)); margin-bottom: calc(-128px * var(--desktop-only, 1)); padding-left: calc(max(0px, calc((100% - 1000px) / 2)) * var(--desktop-only, 1)); pointer-events: var(--row-pointer-events, none);">
-      <div onClick="{{ open }}" data-image="images/Portfolio%20Showcase-selection.png" data-live-url="mockups/where-am-i-going.html" data-tagline="Stop digging through emails for confirmations. Your bookings, on one timeline and map." data-demo-note="This is a demo with sample data — the real app is limited to Google accounts I've approved." data-demo-cta="mailto:xavier.dersy@dersy.com?subject=Access%20request%3A%20Where%20Am%20I%20Going&body=Hi%20Xavier%2C%0A%0AI%27d%20like%20access%20to%20Where%20Am%20I%20Going.%20My%20Google%20account%20email%20is%3A%20" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
+      <div onClick="{{ open }}" data-image="images/Portfolio%20Showcase-selection.png" data-live-url="mockups/where-am-i-going.html" data-theme="where-am-i-going" data-tagline="Stop digging through emails for confirmations. Your bookings, on one timeline and map." data-demo-note="This is a demo with sample data — the real app is limited to Google accounts I've approved." data-demo-cta="mailto:xavier.dersy@dersy.com?subject=Access%20request%3A%20Where%20Am%20I%20Going&body=Hi%20Xavier%2C%0A%0AI%27d%20like%20access%20to%20Where%20Am%20I%20Going.%20My%20Google%20account%20email%20is%3A%20" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
         <image-slot id="proj-1" shape="rect" fit="cover" placeholder="project 01" src="images/Marketing%20Assets-selection.png"></image-slot>
       </div>
       <div onClick="{{ open }}" data-image="images/Component%20Sheet-selection.png" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
@@ -76,13 +116,13 @@
     <div ref="{{ frameEmbedRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; border-radius: 0px; border: none; opacity: 0; visibility: hidden;">
       <iframe ref="{{ frameIframeRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; transform-origin: 0 0; pointer-events: none;"></iframe>
     </div>
-    <div ref="{{ frameNoteRef }}" style="position: absolute; top: 0; left: 0; right: 0; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 10px 24px; box-sizing: border-box; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.02em; color: #8a8a8a; text-align: center;">
+    <div ref="{{ frameNoteRef }}" style="position: absolute; top: 0; left: 0; right: 0; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 10px 24px; box-sizing: border-box; font-family: var(--frame-note-font, 'DM Mono', ui-monospace, monospace); font-size: var(--frame-note-size, 11px); letter-spacing: var(--frame-note-tracking, 0.02em); color: var(--frame-note-color, #8a8a8a); text-align: center;">
       <span ref="{{ frameNoteTextRef }}"></span>
-      <a ref="{{ frameNoteCtaRef }}" style="flex-shrink: 0; padding: 6px 14px; border: 1px solid #111111; border-radius: 999px; color: #111111; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; text-decoration: none; white-space: nowrap;" style-hover="background: #111111; color: #ffffff;"></a>
+      <a ref="{{ frameNoteCtaRef }}" style="flex-shrink: 0; padding: var(--frame-cta-padding, 6px 14px); border: var(--frame-cta-border, 1px solid #111111); border-radius: 999px; background: var(--frame-cta-bg, transparent); box-shadow: var(--frame-cta-shadow, none); color: var(--frame-cta-color, #111111); font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); text-transform: var(--frame-btn-transform, uppercase); letter-spacing: var(--frame-btn-tracking, 0.08em); font-size: var(--frame-btn-size, 10px); text-decoration: none; white-space: nowrap;" style-hover="background: var(--frame-cta-hover-bg, #111111); color: var(--frame-cta-hover-color, #ffffff);"></a>
     </div>
-    <div ref="{{ frameTaglineRef }}" style="position: absolute; top: 0; left: 0; display: none; padding-bottom: 16px; box-sizing: border-box; font-family: 'DM Mono', ui-monospace, monospace; font-size: var(--frame-tagline-size, 20px); line-height: 1.3; letter-spacing: -0.01em; color: #111111; opacity: 0;"></div>
-    <button ref="{{ closeBtnRef }}" type="button" onClick="{{ close }}" style="position: absolute; top: 0; left: 0; height: 56px; display: flex; align-items: center; padding: 0 20px 0 24px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
-    <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 24px 0 20px; white-space: nowrap; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a;" style-hover="color: #111111;">View Source</a>
+    <div ref="{{ frameTaglineRef }}" style="position: absolute; top: 0; left: 0; display: none; padding-bottom: 16px; box-sizing: border-box; font-family: var(--frame-tagline-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-tagline-weight, 400); font-size: var(--frame-tagline-size, 20px); line-height: 1.3; letter-spacing: -0.01em; color: var(--frame-tagline-color, #111111); opacity: 0;"></div>
+    <button ref="{{ closeBtnRef }}" type="button" onClick="{{ close }}" style="position: absolute; top: 0; left: 0; height: 56px; display: flex; align-items: center; padding: 0 20px 0 24px; background: none; border: none; font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); font-size: var(--frame-btn-size, 11px); letter-spacing: var(--frame-btn-tracking, 0.08em); text-transform: var(--frame-btn-transform, uppercase); white-space: nowrap; color: var(--frame-btn-color, #8a8a8a); cursor: pointer;" style-hover="color: var(--frame-btn-hover-color, #111111);"><span style="padding: var(--frame-btn-padding, 0); border: var(--frame-btn-border, none); border-radius: 999px; background: var(--frame-btn-bg, transparent);">Close</span></button>
+    <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 24px 0 20px; white-space: nowrap; font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); font-size: var(--frame-btn-size, 11px); letter-spacing: var(--frame-btn-tracking, 0.08em); text-transform: var(--frame-btn-transform, uppercase); color: var(--frame-btn-color, #8a8a8a);" style-hover="color: var(--frame-btn-hover-color, #111111);"><span style="padding: var(--frame-btn-padding, 0); border: var(--frame-btn-border, none); border-radius: 999px; background: var(--frame-btn-bg, transparent);">View Source</span></a>
   </div>
 </div>
 </x-dc>
@@ -98,8 +138,13 @@ const FRAME_H = 868;
 const FRAME_MARGIN = 24;
 const FRAME_BUFFER = 56;
 const FRAME_RADIUS = 8;
+// Content-box styling; a card's data-theme can override these via the
+// --frame-content-* custom properties (see the theme block in <style>).
 const FRAME_CONTENT_BORDER_W = 1;
-const FRAME_CONTENT_BORDER = FRAME_CONTENT_BORDER_W + "px solid rgba(0, 0, 0, 0.08)";
+const FRAME_CONTENT_BORDER = "var(--frame-content-border-width, " + FRAME_CONTENT_BORDER_W + "px) solid var(--frame-content-border-color, rgba(0, 0, 0, 0.08))";
+const FRAME_CONTENT_RADIUS = "var(--frame-content-radius, 8px)";
+const FRAME_CONTENT_SHADOW = "var(--frame-content-shadow, none)";
+const CONTENT_BOX_PROPS = ["top", "left", "width", "height", "border-radius", "border-width", "box-shadow"];
 const MOBILE_BREAKPOINT = 700;
 const MOBILE_FRAME_MARGIN = 16;
 const IFRAME_LOAD_TIMEOUT_MS = 5000;
@@ -110,6 +155,7 @@ const CLOSE_MS = 900;
 // landed (and vanishes at once on close, since the content moves into its
 // space from the first frame).
 const CHROME_FADE_MS = 150;
+const CLOSE_SWAP_MS = 150;
 const EASE = "cubic-bezier(0.29, 0.88, 0.29, 1)";
 
 class Component extends DCLogic {
@@ -142,9 +188,7 @@ class Component extends DCLogic {
       if (this.isOpen) this.close();
       this.syncPreloadedIframe();
     };
-    // After fonts too: the note/headline measurements that size the iframe
-    // depend on DM Mono's metrics.
-    this.onLoad = () => { document.fonts.ready.then(this.preloadLiveEmbed); };
+    this.onLoad = () => this.preloadLiveEmbed();
   }
 
   componentDidMount() {
@@ -189,6 +233,7 @@ class Component extends DCLogic {
     el.style.height = "100%";
     el.style.borderRadius = "0px";
     el.style.border = "none";
+    el.style.boxShadow = "none";
   }
 
   // `extraTop` adds room above the usual buffer for the demo note/headline
@@ -199,8 +244,9 @@ class Component extends DCLogic {
     el.style.left = FRAME_BUFFER + "px";
     el.style.width = "calc(100% - " + FRAME_BUFFER * 2 + "px)";
     el.style.height = "calc(100% - " + (top + FRAME_BUFFER) + "px)";
-    el.style.borderRadius = FRAME_RADIUS + "px";
+    el.style.borderRadius = FRAME_CONTENT_RADIUS;
     el.style.border = FRAME_CONTENT_BORDER;
+    el.style.boxShadow = FRAME_CONTENT_SHADOW;
   }
 
   // Centers the demo note in the top row between Close and View Source when
@@ -280,6 +326,12 @@ class Component extends DCLogic {
   // out (and fits its map) at the size it's shown at, and nothing inside it
   // relayouts during the animation.
   prepareFrame(card, target) {
+    // Theme first: its fonts and sizes change everything measured below.
+    const frame = this.frameRef.current;
+    if (frame) {
+      if (card.dataset.theme) frame.dataset.frameTheme = card.dataset.theme;
+      else delete frame.dataset.frameTheme;
+    }
     const sourceLink = this.sourceLinkRef.current;
     const repoUrl = card.dataset.repo || "";
     if (sourceLink) {
@@ -296,8 +348,10 @@ class Component extends DCLogic {
     const iframe = this.frameIframeRef.current;
     if (iframe && card.dataset.liveUrl) {
       // Inside the embed box's border once it's open.
-      this.embedW = target.w - FRAME_BUFFER * 2 - FRAME_CONTENT_BORDER_W * 2;
-      this.embedH = target.h - (FRAME_BUFFER + extraTop) - FRAME_BUFFER - FRAME_CONTENT_BORDER_W * 2;
+      const themedBorderW = frame ? getComputedStyle(frame).getPropertyValue("--frame-content-border-width").trim() : "";
+      const borderW = themedBorderW ? parseFloat(themedBorderW) : FRAME_CONTENT_BORDER_W;
+      this.embedW = target.w - FRAME_BUFFER * 2 - borderW * 2;
+      this.embedH = target.h - (FRAME_BUFFER + extraTop) - FRAME_BUFFER - borderW * 2;
       iframe.style.width = this.embedW + "px";
       iframe.style.height = this.embedH + "px";
     }
@@ -334,14 +388,20 @@ class Component extends DCLogic {
 
   // Loading the embed while the frame grows (map library, tiles, fonts on
   // the same main thread) made the open animation drop frames, and the
-  // open/close zoom needs it already drawn - so it's loaded in the
-  // background as soon as the page has loaded.
+  // opening zoom needs it already drawn - so it's loaded in the background
+  // as soon as the page has loaded.
   preloadLiveEmbed = () => {
     if (this.isOpen || this.iframeCard) return;
     const card = this.gridRef.current && this.gridRef.current.querySelector("[data-live-url]");
     if (!card) return;
-    this.loadIframe(card);
-    this.syncPreloadedIframe();
+    // Lay the card's chrome out once so its theme fonts start loading, and
+    // only size the iframe once they're in - the size depends on them.
+    this.prepareFrame(card, this.computeFrameTarget());
+    document.fonts.ready.then(() => {
+      if (this.isOpen || this.iframeCard) return;
+      this.loadIframe(card);
+      this.syncPreloadedIframe();
+    });
   };
 
   open = (e) => {
@@ -453,7 +513,7 @@ class Component extends DCLogic {
       scrim.style.opacity = "0.96";
       scrim.style.pointerEvents = "auto";
 
-      const contentTransition = ["top", "left", "width", "height", "border-radius"]
+      const contentTransition = CONTENT_BOX_PROPS
         .map((prop) => prop + " " + OPEN_MS + "ms " + EASE).join(", ");
       [frameThumb, frameImg, frameEmbed].forEach((el) => {
         if (!el) return;
@@ -500,31 +560,31 @@ class Component extends DCLogic {
     const frameThumb = this.frameThumbRef.current;
     const frameEmbed = this.frameEmbedRef.current;
     const frameIframe = this.frameIframeRef.current;
-    // Mirror the open zoom: the page shrinks back into the card and the
-    // card's own artwork only takes over once the frame is gone.
-    const shrinkEmbed = this.embedShown;
+    // With the page showing, it quickly crossfades to the card's own artwork
+    // (already fully opaque underneath it), and that's what shrinks back.
+    const swapToArtwork = this.embedShown;
     if (frameThumb) {
-      frameThumb.style.transition = "opacity " + CLOSE_MS + "ms " + EASE;
-      frameThumb.style.opacity = thumbSrc && !shrinkEmbed ? "1" : "0";
+      frameThumb.style.transition = "opacity " + (swapToArtwork ? 0 : CLOSE_MS) + "ms " + EASE;
+      frameThumb.style.opacity = thumbSrc ? "1" : "0";
     }
     if (frameImg) {
       frameImg.style.transition = "opacity " + CLOSE_MS + "ms " + EASE;
       frameImg.style.opacity = "0";
     }
     if (frameEmbed) {
-      frameEmbed.style.transition = "opacity " + CLOSE_MS + "ms " + EASE;
-      if (!shrinkEmbed) frameEmbed.style.opacity = "0";
+      frameEmbed.style.transition = "opacity " + (swapToArtwork ? CLOSE_SWAP_MS : CLOSE_MS) + "ms " + EASE;
+      frameEmbed.style.opacity = "0";
     }
     if (frameIframe) {
       frameIframe.style.pointerEvents = "none";
-      if (shrinkEmbed) {
+      if (swapToArtwork) {
         frameIframe.style.transition = "transform " + CLOSE_MS + "ms " + EASE;
         frameIframe.style.transform = this.embedCoverTransform(r.width, r.height);
       }
     }
     this.pendingReveal = null;
 
-    const contentCloseTransition = ["top", "left", "width", "height", "border-radius"]
+    const contentCloseTransition = CONTENT_BOX_PROPS
       .map((prop) => ", " + prop + " " + CLOSE_MS + "ms " + EASE).join("");
     [frameThumb, frameImg, frameEmbed].forEach((el) => {
       if (!el) return;

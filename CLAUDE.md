@@ -230,7 +230,8 @@ one timeline and map." — picked by the user from suggestions built on the
 real app's own tagline/README). `layoutTagline()` places it right below
 the top chrome (the Close row, or the wrapped note row on mobile),
 left-aligned with the content box, in larger dark DM Mono
-(`--frame-tagline-size`: 20px desktop / 14px mobile, judgment calls) with
+(`--frame-tagline-size`: 20px desktop / 14px mobile, judgment calls —
+overridden by a card theme, below) with
 a 16px bottom gap, and the content box starts below it. The chain is
 `layoutNote()` → `layoutTagline()` → `extraTop`, all measured, nothing
 hardcoded. **All frame chrome (Close, View Source, note, headline) is
@@ -239,6 +240,35 @@ mid-animation, so it fades in (`CHROME_FADE_MS`) only after the content
 lands, and vanishes instantly on close. A fade-out was tried first and
 measured overlapping the shrinking content at up to 50% opacity on mobile,
 because the content moves into that space from the very first frame.
+
+**A card can theme its opened frame** via `data-theme` (proj-1:
+`where-am-i-going` — the user asked for the app's own design system, from
+`mockups/static/css/tokens.css`, scoped to that card only). `prepareFrame()`
+copies it to the frame as `data-frame-theme` *first*, since the theme's
+fonts/sizes change every measurement after it. A
+`[data-frame-theme="..."]` block in `<style>` sets `--frame-*` custom
+properties (tagline/note/button fonts, colors, the pill borders/
+backgrounds of Close/View Source/Request Access, the content box's radius
+and shadow); every chrome inline style reads them as `var(--frame-x,
+<neutral default>)`, so an unthemed card falls back to the original
+DM Mono/grey look unchanged. Close and View Source wrap their label in a
+`<span>` so a theme can draw a pill around it without changing the 56px
+button row the note layout measures. The Where Am I Going theme: Hanken
+Grotesk 800 headline (22px desktop / 17px mobile — the app's h2/h3 token
+sizes, a judgment call), Newsreader for the note, Hanken Grotesk 700
+pill buttons (Close: outlined; Request Access: brand-yellow with the
+`4px 4px 0` ink "sticker" shadow), and the mockup itself sticker-framed
+(22px radius, 2px ink outline + sticker shadow). Frame background stays
+white (the user didn't pick a cream frame). **Gotcha — the 2px ink outline
+is a box-shadow ring (`0 0 0 2px`), not a border**, and the theme sets
+`--frame-content-border-width: 0px`: Chrome rounds border widths to whole
+pixels mid-transition (measured stuck at 1px from ~10% to ~70% of the
+open), which leaves the wrapper's padding box up to ~2px bigger than the
+linear zoom math expects and showed as a white sliver along the mockup's
+bottom/right edge. Shadows paint at fractional sizes, so the cover math
+stays exact (re-scrubbed: covers at every sampled frame, open and close,
+desktop/1024/mobile). `prepareFrame()` reads that var to size the iframe
+(an empty value means unthemed → the 1px default border).
 
 The frame shows a stack of layers, crossfading between whichever two are
 relevant for the clicked card: a base layer (the card's own thumbnail,
@@ -270,7 +300,10 @@ tiers" on top, in priority order:
    visibly drop frames (measured: 3–7 dropped frames per first open on an
    M1 GPU; 300ms+ stalls under CPU throttling). So as soon as `window`
    load + `document.fonts.ready` (the note/headline measurements that size
-   the iframe depend on DM Mono's metrics), the first `[data-live-url]`
+   the iframe depend on the chrome fonts' metrics — `preloadLiveEmbed()`
+   runs `prepareFrame()` once first so the card's *theme* fonts start
+   loading, since a font isn't fetched until something uses it, and only
+   sizes the iframe after `fonts.ready`), the first `[data-live-url]`
    card's page is loaded into the frame's single iframe in the background,
    already at its final open size (so its map fits itself to the right
    viewport and nothing inside relayouts during the animation), with the
@@ -280,13 +313,16 @@ tiers" on top, in priority order:
    fires before the map has drawn its tiles, so without it an early click
    would zoom out a blank map. When ready at click time: the wrapper is
    visible from the first frame (thumbnail hidden), the iframe starts at
-   the cover transform for the card's rect and animates to identity; close
-   mirrors it back to the card's rect, and the card's own artwork only
-   reappears when the frame vanishes at the end. Not ready yet (clicked
+   the cover transform for the card's rect and animates to identity.
+   **Close is deliberately *not* the mirror of open** (user: fine seeing
+   the mockup on open, not on close): the thumbnail snaps to full opacity
+   underneath, the page fades out over `CLOSE_SWAP_MS` (150ms, a judgment
+   call), and it's the card's own artwork that shrinks back into the card.
+   An earlier version shrank the live page itself back into the card. Not ready yet (clicked
    within the first seconds, or the map's tiles never load): fallback to
    the old behavior — thumbnail grows, the page loads only after the grow
    (never competing with it) and fades in once ready (or after the 5s
-   timeout); close then still mirrors the shrink if it got revealed. It
+   timeout); close does the same swap-to-artwork if it got revealed. It
    stays loaded after close, so reopening is instant — and keeps whatever
    state the visitor left it in. Only one embed can be preloaded at a time
    (one iframe); a second live card would replace it on open. Window resize

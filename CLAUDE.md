@@ -155,6 +155,25 @@ Close button's tap target was also enlarged (`padding: 12px`, was `4px`) for
 touch. `image-slot.js` handles per-tile images, `support.js` is the Claude
 Design runtime.
 
+**The frame's content doesn't fill it edge-to-edge** — there's a
+`FRAME_BUFFER` (32px) gap on all sides between the frame's own outer edge
+and the content layers (thumbnail/picture/iframe) inside it, and both the
+frame itself and the content layers get `FRAME_RADIUS` (8px) rounded
+corners. The small, unopened cards stay sharp-cornered by design (not
+rounded to match) — only the opened frame rounds. Both the buffer and the
+radius are *animated*, not static CSS: they're 0 at the instant the frame
+snaps onto the clicked card (matching its sharp, edge-to-edge look exactly)
+and animate to `FRAME_BUFFER`/`FRAME_RADIUS` in lockstep with the frame's
+own grow transition (reversed on close), via two helpers,
+`resetContentBox()`/`bufferContentBox()`, that set explicit `top`/`left`/
+`width`/`height` on each content layer. **Deliberately not the `inset`
+shorthand**: for replaced elements (`<img>`, `<iframe>`), `width/height:
+auto` doesn't stretch to fill available space the way it does for normal
+blocks, so `inset: 32px` alone (no explicit width/height) silently
+collapses them to their intrinsic default size (an iframe's ~300×150) —
+hit this exact bug once, fixed by always setting explicit `width: calc(100%
+- 64px)` / `height: calc(100% - 64px)` alongside `top`/`left`.
+
 The frame shows a stack of layers, crossfading between whichever two are
 relevant for the clicked card: a base layer (the card's own thumbnail,
 read generically from its `<image-slot src="...">` attribute via

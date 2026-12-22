@@ -68,12 +68,12 @@
     </div>
   </div>
   <div ref="{{ scrimRef }}" onClick="{{ close }}" style="position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 900ms cubic-bezier(0.29, 0.88, 0.29, 1);"></div>
-  <div ref="{{ frameRef }}" style="position: fixed; background: #ffffff; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
-    <img ref="{{ frameThumbRef }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;" />
-    <img ref="{{ frameImgRef }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;" />
-    <iframe ref="{{ frameIframeRef }}" style="position: absolute; inset: 0; width: 100%; height: 100%; border: none; opacity: 0;"></iframe>
-    <button type="button" onClick="{{ close }}" style="position: absolute; top: 24px; left: 24px; padding: 12px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
-    <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 24px; right: 24px; padding: 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a;" style-hover="color: #111111;">View Source</a>
+  <div ref="{{ frameRef }}" style="position: fixed; background: #ffffff; border-radius: 0px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
+    <img ref="{{ frameThumbRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 0px; object-fit: cover; opacity: 0;" />
+    <img ref="{{ frameImgRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 0px; object-fit: cover; opacity: 0;" />
+    <iframe ref="{{ frameIframeRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 0px; border: none; opacity: 0;"></iframe>
+    <button type="button" onClick="{{ close }}" style="position: absolute; top: 0; left: 0; height: 32px; display: flex; align-items: center; padding: 0 20px 0 24px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
+    <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 0; right: 0; height: 32px; display: flex; align-items: center; padding: 0 24px 0 20px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a;" style-hover="color: #111111;">View Source</a>
   </div>
 </div>
 </x-dc>
@@ -87,6 +87,8 @@
 const FRAME_W = 1390;
 const FRAME_H = 868;
 const FRAME_MARGIN = 24;
+const FRAME_BUFFER = 32;
+const FRAME_RADIUS = 8;
 const MOBILE_BREAKPOINT = 700;
 const MOBILE_FRAME_MARGIN = 16;
 const IFRAME_LOAD_TIMEOUT_MS = 5000;
@@ -138,6 +140,27 @@ class Component extends DCLogic {
     return { w, h, left: (vw - w) / 2, top: (vh - h) / 2 };
   }
 
+  // Edge-to-edge, matching the small card's own full-bleed look. `top`/
+  // `left`/`width`/`height` are set explicitly (not the `inset` shorthand)
+  // because replaced elements (img/iframe) don't stretch to fill on
+  // `width/height: auto` the way normal blocks do - only an explicit
+  // percentage/calc() value resolves correctly.
+  resetContentBox(el) {
+    el.style.top = "0px";
+    el.style.left = "0px";
+    el.style.width = "100%";
+    el.style.height = "100%";
+    el.style.borderRadius = "0px";
+  }
+
+  bufferContentBox(el) {
+    el.style.top = FRAME_BUFFER + "px";
+    el.style.left = FRAME_BUFFER + "px";
+    el.style.width = "calc(100% - " + FRAME_BUFFER * 2 + "px)";
+    el.style.height = "calc(100% - " + FRAME_BUFFER * 2 + "px)";
+    el.style.borderRadius = FRAME_RADIUS + "px";
+  }
+
   open = (e) => {
     if (this.isOpen) return;
     const card = e.currentTarget;
@@ -154,6 +177,7 @@ class Component extends DCLogic {
     frame.style.top = r.top + "px";
     frame.style.width = r.width + "px";
     frame.style.height = r.height + "px";
+    frame.style.borderRadius = "0px";
     frame.style.opacity = "1";
     frame.style.pointerEvents = "auto";
 
@@ -168,17 +192,20 @@ class Component extends DCLogic {
 
     if (frameThumb) {
       frameThumb.style.transition = "none";
+      this.resetContentBox(frameThumb);
       if (thumbSrc) frameThumb.src = thumbSrc;
       frameThumb.style.opacity = thumbSrc ? "1" : "0";
     }
     if (frameImg) {
       frameImg.style.transition = "none";
+      this.resetContentBox(frameImg);
       frameImg.style.opacity = "0";
       if (imgSrc) frameImg.src = imgSrc;
     }
     if (frameIframe) {
       frameIframe.onload = null;
       frameIframe.style.transition = "none";
+      this.resetContentBox(frameIframe);
       frameIframe.style.opacity = "0";
       frameIframe.style.pointerEvents = "none";
       frameIframe.src = liveUrl || "about:blank";
@@ -216,23 +243,33 @@ class Component extends DCLogic {
         "top " + OPEN_MS + "ms " + EASE + ", " +
         "width " + OPEN_MS + "ms " + EASE + ", " +
         "height " + OPEN_MS + "ms " + EASE + ", " +
+        "border-radius " + OPEN_MS + "ms " + EASE + ", " +
         "box-shadow " + OPEN_MS + "ms " + EASE;
       const target = this.computeFrameTarget();
       frame.style.left = target.left + "px";
       frame.style.top = target.top + "px";
       frame.style.width = target.w + "px";
       frame.style.height = target.h + "px";
+      frame.style.borderRadius = FRAME_RADIUS + "px";
       scrim.style.opacity = "0.96";
       scrim.style.pointerEvents = "auto";
+
+      const contentTransition = ["top", "left", "width", "height", "border-radius"]
+        .map((prop) => prop + " " + OPEN_MS + "ms " + EASE).join(", ");
+      [frameThumb, frameImg, frameIframe].forEach((el) => {
+        if (!el) return;
+        el.style.transition = contentTransition;
+        this.bufferContentBox(el);
+      });
 
       if (!liveUrl) {
         const crossfadeMs = imgSrc ? OPEN_MS : OPEN_MS / 2;
         if (frameThumb) {
-          frameThumb.style.transition = "opacity " + crossfadeMs + "ms " + EASE;
+          frameThumb.style.transition += ", opacity " + crossfadeMs + "ms " + EASE;
           frameThumb.style.opacity = "0";
         }
         if (frameImg && imgSrc) {
-          frameImg.style.transition = "opacity " + crossfadeMs + "ms " + EASE;
+          frameImg.style.transition += ", opacity " + crossfadeMs + "ms " + EASE;
           frameImg.style.opacity = "1";
         }
       }
@@ -268,15 +305,25 @@ class Component extends DCLogic {
       frameIframe.style.pointerEvents = "none";
     }
 
+    const contentCloseTransition = ["top", "left", "width", "height", "border-radius"]
+      .map((prop) => ", " + prop + " " + CLOSE_MS + "ms " + EASE).join("");
+    [frameThumb, frameImg, frameIframe].forEach((el) => {
+      if (!el) return;
+      el.style.transition += contentCloseTransition;
+      this.resetContentBox(el);
+    });
+
     frame.style.transition =
       "left " + CLOSE_MS + "ms " + EASE + ", " +
       "top " + CLOSE_MS + "ms " + EASE + ", " +
       "width " + CLOSE_MS + "ms " + EASE + ", " +
-      "height " + CLOSE_MS + "ms " + EASE;
+      "height " + CLOSE_MS + "ms " + EASE + ", " +
+      "border-radius " + CLOSE_MS + "ms " + EASE;
     frame.style.left = r.left + "px";
     frame.style.top = r.top + "px";
     frame.style.width = r.width + "px";
     frame.style.height = r.height + "px";
+    frame.style.borderRadius = "0px";
     scrim.style.opacity = "0";
     scrim.style.pointerEvents = "none";
 

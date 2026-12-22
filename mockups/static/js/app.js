@@ -377,7 +377,17 @@
     }
   }
 
-  initMap();
+  // Portfolio embed only (not in the real app): resolves once the map has
+  // finished drawing, so the portfolio can wait for that before zooming this
+  // page into view instead of showing blank tiles.
+  window.embedReady = initMap()
+    .catch(() => {})
+    .then(() => new Promise((resolve) => {
+      const map = window.WAIG_MAP;
+      if (!map) return resolve();
+      map.once("idle", resolve);
+      map.triggerRepaint();
+    }));
 
   // Default to the Timeline tab under the mobile breakpoint.
   if (window.matchMedia("(max-width: 900px)").matches) {

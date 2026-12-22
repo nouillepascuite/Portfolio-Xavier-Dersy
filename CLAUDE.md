@@ -179,13 +179,28 @@ layers also get a subtle `FRAME_CONTENT_BORDER` (`1px solid rgba(0,0,0,
 into each other with no visible edge — same animate-from-`none` pattern as
 the buffer/radius, and `box-sizing: border-box` on all three content
 layers so the 1px border doesn't push them 2px past the intended buffered
-size. **Exception — the iframe is never animated**: only the thumbnail and
-picture layers go through `resetContentBox()`/`bufferContentBox()`. The
-iframe is sized once, in px, at its final buffered box (`prepareFrame()`),
-with its radius/border static, and the frame has `overflow: hidden` so on
-close the fixed-size iframe is clipped by the shrinking frame (while it
-fades) instead of spilling out past it. See the live-embed tier below for
-why.
+size. **Exception — the iframe is never resized**: the third content
+layer is a clipping wrapper div (`frameEmbedRef`, `overflow: hidden`) that
+animates through `resetContentBox()`/`bufferContentBox()` like the
+thumbnail/picture; the iframe inside it is sized once, in px, at its final
+buffered size (`prepareFrame()`) and the open/close "zoom" is a CSS
+`transform` on it (`embedCoverTransform()`: scale + offset that makes the
+fixed-size page cover the wrapper's current box, centered, like
+`object-fit: cover`). Because the wrapper's width/height animate linearly
+with the same easing as the transform, linearly interpolating
+translate/scale keeps it covering at every frame (verified by scrubbing
+`document.getAnimations()`; the only gap is a 1px white edge on close's
+first frame when the wrapper's border switches off). The frame itself
+also has `overflow: hidden`. See the live-embed tier below for why the
+page is never resized.
+
+**Gotcha — commit the snapped state before starting the transitions.**
+`open()` snaps everything to the card (`transition: none`) and then sets
+end values inside a `requestAnimationFrame`. Without a forced style flush
+in between (`void frame.offsetWidth`), the browser never computes the
+snapped values, so properties whose snap differs from their previous value
+(the iframe's transform, on the first open) jump straight to the end with
+no animation.
 
 **A card can show a demo-disclaimer note in the frame's top row** via
 `data-demo-note` (the sentence) and `data-demo-cta` (a mailto/href URL —
@@ -209,6 +224,22 @@ width, not the frame's just-set target width) — so the note row's `width`
 is always set explicitly from the already-known `target.w` before
 measuring, never left to cascade from the frame.
 
+**A card can also show a headline above its content** via `data-tagline`
+(proj-1: "Stop digging through emails for confirmations. Your bookings, on
+one timeline and map." — picked by the user from suggestions built on the
+real app's own tagline/README). `layoutTagline()` places it right below
+the top chrome (the Close row, or the wrapped note row on mobile),
+left-aligned with the content box, in larger dark DM Mono
+(`--frame-tagline-size`: 20px desktop / 14px mobile, judgment calls) with
+a 16px bottom gap, and the content box starts below it. The chain is
+`layoutNote()` → `layoutTagline()` → `extraTop`, all measured, nothing
+hardcoded. **All frame chrome (Close, View Source, note, headline) is
+hidden during the open/close animation**: it sits where the content is
+mid-animation, so it fades in (`CHROME_FADE_MS`) only after the content
+lands, and vanishes instantly on close. A fade-out was tried first and
+measured overlapping the shrinking content at up to 50% opacity on mobile,
+because the content moves into that space from the very first frame.
+
 The frame shows a stack of layers, crossfading between whichever two are
 relevant for the clicked card: a base layer (the card's own thumbnail,
 read generically from its `<image-slot src="...">` attribute via
@@ -217,12 +248,12 @@ instantly at click time (no white flash), plus one of three "content
 tiers" on top, in priority order:
 1. **Live embedded site** — if the card has `data-live-url` (a plain
    URL, used as-is for the iframe's `src` — no transformation needed),
-   it's loaded into an `<iframe>`. The crossfade from thumbnail to iframe
-   only fires once *both* the frame has finished its grow animation *and*
-   the iframe's `load` event has actually fired (with a 5s safety-net
-   timeout in case `load` never fires) — some sites take a moment to
-   load, so revealing on a fixed timer alone risked showing a blank
-   iframe mid-crossfade. **Real constraint, not a maybe**: the target
+   it's loaded into an `<iframe>`. Normally it's already preloaded and
+   zooms out of the card (see below); in the not-ready fallback, the
+   crossfade from thumbnail to iframe only fires once *both* the frame has
+   finished its grow animation *and* the page is ready (with a 5s
+   safety-net timeout in case that never happens), so it never reveals a
+   blank iframe mid-crossfade. **Real constraint, not a maybe**: the target
    site must not send `X-Frame-Options`/`Content-Security-Policy:
    frame-ancestors` headers blocking iframe embedding, or the embed shows
    nothing — check with `curl -sI <url> | grep -i 'x-frame-options\|frame-ancestors'`
@@ -232,22 +263,37 @@ tiers" on top, in priority order:
    using Figma; if that's ever revisited, `git log` has the exact
    implementation (verified against Figma's own docs) to reference rather
    than re-deriving it.
-   **The embed is preloaded, not loaded on click.** Loading it while the
-   frame grows (map library, tiles, fonts — a same-origin iframe shares
-   the parent's main thread) made the open animation visibly drop frames
-   (measured: 3–7 dropped frames per first open on an M1 GPU; 300ms+ stalls
-   under CPU throttling). So `PRELOAD_DELAY_MS` (2s — a judgment call, not
-   tuned) after `window` load, the first `[data-live-url]` card's page is
-   loaded into the frame's single iframe in the background, already at its
-   final open size (so its map fits itself to the right viewport and
-   nothing inside relayouts during the grow), with `visibility: hidden`
-   while closed (keeps it out of tab order/screen readers). It stays loaded
-   after close, so reopening is instant — and keeps whatever state the
-   visitor left it in. If someone clicks before the preload has started,
-   the load is deferred until the grow finishes rather than competing with
-   it. Only one embed can be preloaded at a time (one iframe); a second
-   live card would replace it on open. Window resize while closed
-   re-sizes the hidden iframe to the new target box.
+   **The embed is preloaded, and once ready it zooms straight out of the
+   card — no thumbnail/logo during the transition** (explicit user ask).
+   Loading it at click time (map library, tiles, fonts — a same-origin
+   iframe shares the parent's main thread) made the open animation
+   visibly drop frames (measured: 3–7 dropped frames per first open on an
+   M1 GPU; 300ms+ stalls under CPU throttling). So as soon as `window`
+   load + `document.fonts.ready` (the note/headline measurements that size
+   the iframe depend on DM Mono's metrics), the first `[data-live-url]`
+   card's page is loaded into the frame's single iframe in the background,
+   already at its final open size (so its map fits itself to the right
+   viewport and nothing inside relayouts during the animation), with the
+   wrapper at `visibility: hidden` while closed (keeps it out of tab
+   order/screen readers). "Ready" means `load` **plus** the page's own
+   `window.embedReady` promise when it exposes one — the iframe's `load`
+   fires before the map has drawn its tiles, so without it an early click
+   would zoom out a blank map. When ready at click time: the wrapper is
+   visible from the first frame (thumbnail hidden), the iframe starts at
+   the cover transform for the card's rect and animates to identity; close
+   mirrors it back to the card's rect, and the card's own artwork only
+   reappears when the frame vanishes at the end. Not ready yet (clicked
+   within the first seconds, or the map's tiles never load): fallback to
+   the old behavior — thumbnail grows, the page loads only after the grow
+   (never competing with it) and fades in once ready (or after the 5s
+   timeout); close then still mirrors the shrink if it got revealed. It
+   stays loaded after close, so reopening is instant — and keeps whatever
+   state the visitor left it in. Only one embed can be preloaded at a time
+   (one iframe); a second live card would replace it on open. Window resize
+   while closed re-sizes the hidden iframe to the new target box. Measured
+   on an M1: the first zoom after page load can skip a single frame
+   (~33ms) right at its start while the browser draws the mockup for the
+   first time; later opens/closes are clean.
    **Measuring this — gotcha**: default headless Playwright renders with
    SwiftShader (software GL), which shows a 1–2s freeze on the first
    reveal of the map's WebGL canvas that does *not* happen on a real GPU.
@@ -311,7 +357,13 @@ server-rendered, no frontend build step). The current file is produced by:
    absolute (`/static/...`) to relative (`static/...`, since this is served
    from a `mockups/` subpath, not domain root) and `/auth/logout` → `#` (no
    real logout endpoint).
-4. Three patches to the vendored `app.js`:
+4. Four patches to the vendored `app.js`:
+   - **`window.embedReady`** (portfolio-only, not in the real app): a
+     promise that resolves once `initMap()` has finished (incl. its
+     `fitBounds`) and the map has then fired `idle` (forced via
+     `triggerRepaint()` so it fires even if nothing else changes). The
+     portfolio waits on it before treating the preload as ready; it uses
+     the `window.WAIG_MAP` handle `initMap()` already exposed.
    - The sync button's real handler streamed `/sync/run`; since there's no
      real backend here, it's replaced with a fake instant "Checking inbox
      (demo)…" → "Up to date (demo data)" sequence — same visual feedback,

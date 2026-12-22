@@ -172,7 +172,33 @@ auto` doesn't stretch to fill available space the way it does for normal
 blocks, so `inset: 32px` alone (no explicit width/height) silently
 collapses them to their intrinsic default size (an iframe's ~300×150) —
 hit this exact bug once, fixed by always setting explicit `width: calc(100%
-- 64px)` / `height: calc(100% - 64px)` alongside `top`/`left`.
+- 64px)` / `height: calc(100% - 64px)` alongside `top`/`left`. The content
+layers also get a subtle `FRAME_CONTENT_BORDER` (`1px solid rgba(0,0,0,
+0.08)`) when buffered, so the frame's white margin and whatever's inside
+(e.g. the "Where Am I Going" mockup's cream app background) don't blend
+into each other with no visible edge — same animate-from-`none` pattern as
+the buffer/radius, and `box-sizing: border-box` on all three content
+layers so the 1px border doesn't push them 2px past the intended buffered
+size.
+
+**A card can show a demo-disclaimer note above the Close/View Source row**
+via `data-demo-note` (the sentence) and `data-demo-cta` (a mailto/href URL
+— label is hardcoded "Request Access", the only case so far). When
+present, it renders centered, spanning the frame's width, *above* Close
+(which — along with View Source — shifts down to make room, both via a
+`closeBtnRef` added for exactly this purpose). The row's actual height
+isn't a fixed guess: `open()` measures the real rendered height of the
+note row (`frameNote.getBoundingClientRect().height`) after the frame's
+width has already been set to its target, and uses that as the extra top
+offset for Close/View Source/content — so it's always correct whether the
+sentence wraps to one line (wide desktop frame) or three (narrow mobile
+frame). **Found the hard way**: measuring right after changing a
+*transitioning* ancestor's width can still reflect the old width for that
+one synchronous read (confirmed via instrumenting `getBoundingClientRect`
+directly — the note's own computed width matched the small card's old
+width, not the frame's just-set target width) — fixed by setting the
+note row's `width` explicitly from the already-known `target.w` right
+before measuring, instead of letting it cascade from the parent.
 
 The frame shows a stack of layers, crossfading between whichever two are
 relevant for the clicked card: a base layer (the card's own thumbnail,
@@ -276,24 +302,16 @@ server-rendered, no frontend build step). The current file is produced by:
    - The real `initMap()` fetches `/api/bookings` (a live DB query); with
      no backend here it fetches the static `static/data/bookings.json`
      (same shape) instead — one URL changed, nothing else.
-5. A `.demo-wrap`/`.demo-banner` wrapper inserted around the real
-   `.app-shell` div: a banner with the demo disclaimer + "Request Access"
-   button (`mailto:xavier.dersy@dersy.com`, pre-filled subject/body asking
-   for the requester's Google account email — the realistic CTA given the
-   OAuth gating, there being no self-service signup). The banner has no
-   background of its own — the sentence and the yellow CTA button sit
-   directly on the real app's own cream page background, so they read as
-   the focus rather than a separate colored strip (an earlier version had
-   a solid ink/brown background behind them; removed per explicit request).
-   `64px` top padding
-   (`.demo-wrap`) specifically to clear the portfolio frame's own "Close"
-   button, which sits at the same top-left corner the embedded page's
-   content would otherwise start at — found via a real visual check (the
-   overlap was clearly visible on a mobile-width screenshot), not assumed
-   away. `.demo-wrap .app-shell` overrides the real CSS's own
-   `height: 100vh` on `.app-shell` (higher specificity) so it shares
-   remaining space under the banner instead of claiming a second full
-   viewport height.
+5. **No demo-disclaimer wrapper inside this file at all anymore** — an
+   earlier version wrapped the real `.app-shell` in a `.demo-wrap`/
+   `.demo-banner` div with a disclaimer sentence + "Request Access" mailto
+   button rendered *inside the iframe's own document*, with extra top
+   padding to keep it clear of the portfolio's own "Close" button sitting
+   at the same corner. Per explicit request, that moved out of the mockup
+   entirely and into the portfolio's own frame chrome (`index.html`) — see
+   "Project slots" below. This file is now the real app's markup/CSS/JS
+   completely unmodified in that respect (only the sync-button/map/
+   asset-path patches described above remain).
 
 Trip grouping/tagging ("Past"/"Upcoming"/would-be "Now") comes from the
 real `group_into_trips` logic running on the fake dates above, not

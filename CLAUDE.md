@@ -149,22 +149,26 @@ read generically from its `<image-slot src="...">` attribute via
 `getCardThumbUrl()` — not hardcoded per card) that snaps to match the card
 instantly at click time (no white flash), plus one of three "content
 tiers" on top, in priority order:
-1. **Interactive Figma prototype** — if the card has `data-figma-proto`
-   (the plain `figma.com/proto/...` share link), it's transformed via
-   `toFigmaEmbedUrl()` into the real embed format
-   (`embed.figma.com/proto/...&embed-host=xavier-dersy-portfolio` — the
-   `embed-host` value is just a free-form identifier, not a registered
-   one) and loaded into an `<iframe>`. The crossfade from thumbnail to
-   iframe only fires once *both* the frame has finished its grow
-   animation *and* the iframe's `load` event has actually fired (with a
-   5s safety-net timeout in case `load` never fires) — Figma prototypes
-   can take a couple seconds to load, so revealing on a fixed timer alone
-   risked showing a blank iframe mid-crossfade. The Figma file must be
-   set to link-shareable ("Anyone with the link can view") or the embed
-   shows nothing to a logged-out visitor. The iframe's `src` is reset to
-   `about:blank` once a frame fully closes, so a closed prototype doesn't
-   keep running in the background.
-2. **Static detail picture** — if no `data-figma-proto` but there's a
+1. **Live embedded site** — if the card has `data-live-url` (a plain
+   URL, used as-is for the iframe's `src` — no transformation needed),
+   it's loaded into an `<iframe>`. The crossfade from thumbnail to iframe
+   only fires once *both* the frame has finished its grow animation *and*
+   the iframe's `load` event has actually fired (with a 5s safety-net
+   timeout in case `load` never fires) — some sites take a moment to
+   load, so revealing on a fixed timer alone risked showing a blank
+   iframe mid-crossfade. **Real constraint, not a maybe**: the target
+   site must not send `X-Frame-Options`/`Content-Security-Policy:
+   frame-ancestors` headers blocking iframe embedding, or the embed shows
+   nothing — check with `curl -sI <url> | grep -i 'x-frame-options\|frame-ancestors'`
+   before wiring a project's `data-live-url` (empty output = fine). An
+   earlier version of this mechanism embedded Figma prototypes instead
+   (via `embed.figma.com`) — removed because the user decided against
+   using Figma; if that's ever revisited, `git log` has the exact
+   implementation (verified against Figma's own docs) to reference rather
+   than re-deriving it. The iframe's `src` resets to `about:blank` once a
+   frame fully closes, so a closed embed doesn't keep running in the
+   background.
+2. **Static detail picture** — if no `data-live-url` but there's a
    `data-image`, same crossfade behavior as before (this is how proj-1's
    and proj-2's pictures still work — nothing changed for them).
 3. **Blank** — if neither, the thumbnail just fades out over half the
@@ -174,16 +178,20 @@ A card can also carry `data-repo` (a GitHub URL) independently of which
 content tier it uses — this shows/hides a "View Source" link, top-right
 (mirroring "Close," top-left), opening in a new tab. It has no bearing on
 which content tier is shown; a project can have a repo link with a static
-picture, a Figma embed, or nothing at all.
+picture, a live embed, or nothing at all.
 
 Project slots filled so far: proj-1 "Where Am I Going" (has a detail
 picture), proj-2 "Brave Hearts for Ukraine", proj-3 "What Can I Cook?",
 proj-4 (sparkles icon). proj-5 and proj-6 are still empty placeholders.
-None currently have `data-figma-proto` or `data-repo` set yet — verified
-the mechanism works end-to-end with a real public Figma file during
-development, then reverted that test data before committing (per this
-file's "don't invent unspecified content" rule) rather than ship a fake
-placeholder as if it were real project content.
+None currently have `data-live-url` or `data-repo` set yet — verified the
+mechanism works end-to-end with `example.com` (confirmed via `curl -sI`
+that it sends no framing-blocking headers) during development, then
+reverted that test data before committing (per this file's "don't invent
+unspecified content" rule) rather than ship a fake placeholder as if it
+were real project content. Note: the URL shown in a "Where Am I Going"
+marketing screenshot (`where-am-i-going.up.railway.app`) currently
+returns 404 ("Application not found") — it's not live right now, so
+don't assume it's wireable as a `data-live-url` without checking first.
 
 `Portfolio-export.dc.html` has drifted significantly from `index.html`
 (still has the old lightbox code, placeholder name/email, different

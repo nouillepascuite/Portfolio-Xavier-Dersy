@@ -89,7 +89,6 @@ const FRAME_H = 868;
 const FRAME_MARGIN = 24;
 const MOBILE_BREAKPOINT = 700;
 const MOBILE_FRAME_MARGIN = 16;
-const FIGMA_EMBED_HOST = "xavier-dersy-portfolio";
 const IFRAME_LOAD_TIMEOUT_MS = 5000;
 const OPEN_MS = 900;
 const CLOSE_MS = 900;
@@ -127,17 +126,6 @@ class Component extends DCLogic {
     return (slot && slot.getAttribute("src")) || "";
   }
 
-  toFigmaEmbedUrl(protoUrl) {
-    try {
-      const u = new URL(protoUrl);
-      u.hostname = "embed.figma.com";
-      u.searchParams.set("embed-host", FIGMA_EMBED_HOST);
-      return u.toString();
-    } catch (e) {
-      return "";
-    }
-  }
-
   computeFrameTarget() {
     const vw = window.innerWidth, vh = window.innerHeight;
     if (vw < MOBILE_BREAKPOINT) {
@@ -170,7 +158,7 @@ class Component extends DCLogic {
     frame.style.pointerEvents = "auto";
 
     const imgSrc = card.dataset.image || "";
-    const protoUrl = card.dataset.figmaProto || "";
+    const liveUrl = card.dataset.liveUrl || "";
     const repoUrl = card.dataset.repo || "";
     const thumbSrc = this.getCardThumbUrl(card);
     const frameImg = this.frameImgRef.current;
@@ -193,7 +181,7 @@ class Component extends DCLogic {
       frameIframe.style.transition = "none";
       frameIframe.style.opacity = "0";
       frameIframe.style.pointerEvents = "none";
-      frameIframe.src = protoUrl ? this.toFigmaEmbedUrl(protoUrl) : "about:blank";
+      frameIframe.src = liveUrl || "about:blank";
     }
     if (sourceLink) {
       if (repoUrl) {
@@ -205,7 +193,7 @@ class Component extends DCLogic {
       }
     }
 
-    if (protoUrl && frameIframe) {
+    if (liveUrl && frameIframe) {
       let loaded = false, boxDone = false, revealed = false;
       const tryReveal = () => {
         if (revealed || !loaded || !boxDone) return;
@@ -237,7 +225,7 @@ class Component extends DCLogic {
       scrim.style.opacity = "0.96";
       scrim.style.pointerEvents = "auto";
 
-      if (!protoUrl) {
+      if (!liveUrl) {
         const crossfadeMs = imgSrc ? OPEN_MS : OPEN_MS / 2;
         if (frameThumb) {
           frameThumb.style.transition = "opacity " + crossfadeMs + "ms " + EASE;

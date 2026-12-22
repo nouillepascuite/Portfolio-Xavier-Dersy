@@ -156,7 +156,7 @@ touch. `image-slot.js` handles per-tile images, `support.js` is the Claude
 Design runtime.
 
 **The frame's content doesn't fill it edge-to-edge** — there's a
-`FRAME_BUFFER` (32px) gap on all sides between the frame's own outer edge
+`FRAME_BUFFER` (56px) gap on all sides between the frame's own outer edge
 and the content layers (thumbnail/picture/iframe) inside it, and both the
 frame itself and the content layers get `FRAME_RADIUS` (8px) rounded
 corners. The small, unopened cards stay sharp-cornered by design (not
@@ -280,7 +280,12 @@ server-rendered, no frontend build step). The current file is produced by:
    `.app-shell` div: a banner with the demo disclaimer + "Request Access"
    button (`mailto:xavier.dersy@dersy.com`, pre-filled subject/body asking
    for the requester's Google account email — the realistic CTA given the
-   OAuth gating, there being no self-service signup) and `64px` top padding
+   OAuth gating, there being no self-service signup). The banner has no
+   background of its own — the sentence and the yellow CTA button sit
+   directly on the real app's own cream page background, so they read as
+   the focus rather than a separate colored strip (an earlier version had
+   a solid ink/brown background behind them; removed per explicit request).
+   `64px` top padding
    (`.demo-wrap`) specifically to clear the portfolio frame's own "Close"
    button, which sits at the same top-left corner the embedded page's
    content would otherwise start at — found via a real visual check (the

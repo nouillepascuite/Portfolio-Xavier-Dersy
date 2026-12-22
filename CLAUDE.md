@@ -179,26 +179,35 @@ layers also get a subtle `FRAME_CONTENT_BORDER` (`1px solid rgba(0,0,0,
 into each other with no visible edge — same animate-from-`none` pattern as
 the buffer/radius, and `box-sizing: border-box` on all three content
 layers so the 1px border doesn't push them 2px past the intended buffered
-size.
+size. **Exception — the iframe is never animated**: only the thumbnail and
+picture layers go through `resetContentBox()`/`bufferContentBox()`. The
+iframe is sized once, in px, at its final buffered box (`prepareFrame()`),
+with its radius/border static, and the frame has `overflow: hidden` so on
+close the fixed-size iframe is clipped by the shrinking frame (while it
+fades) instead of spilling out past it. See the live-embed tier below for
+why.
 
-**A card can show a demo-disclaimer note above the Close/View Source row**
-via `data-demo-note` (the sentence) and `data-demo-cta` (a mailto/href URL
-— label is hardcoded "Request Access", the only case so far). When
-present, it renders centered, spanning the frame's width, *above* Close
-(which — along with View Source — shifts down to make room, both via a
-`closeBtnRef` added for exactly this purpose). The row's actual height
-isn't a fixed guess: `open()` measures the real rendered height of the
-note row (`frameNote.getBoundingClientRect().height`) after the frame's
-width has already been set to its target, and uses that as the extra top
-offset for Close/View Source/content — so it's always correct whether the
-sentence wraps to one line (wide desktop frame) or three (narrow mobile
-frame). **Found the hard way**: measuring right after changing a
+**A card can show a demo-disclaimer note in the frame's top row** via
+`data-demo-note` (the sentence) and `data-demo-cta` (a mailto/href URL —
+label is hardcoded "Request Access", the only case so far). Close
+(top-left) and View Source (top-right) never move. `layoutNote()` centers
+the note in the same 56px row between them when it fits on one line —
+with each side padded by the *wider* of Close/View Source, so it stays
+centered on the frame, not just in the leftover gap — and otherwise drops
+it to its own wrapped row directly below Close, returning that row's
+measured height as the extra top offset for the content below (desktop at
+1024px+ fits in the row; a phone-width frame wraps to ~3 lines below
+Close). An earlier version put the note *above* Close, pushing Close and
+View Source down — the user asked for Close back in the top-left corner.
+Close/View Source have `white-space: nowrap` so their widths (used for
+that fit check) don't depend on how wide the frame happens to be at
+measure time. **Found the hard way**: measuring right after changing a
 *transitioning* ancestor's width can still reflect the old width for that
 one synchronous read (confirmed via instrumenting `getBoundingClientRect`
 directly — the note's own computed width matched the small card's old
-width, not the frame's just-set target width) — fixed by setting the
-note row's `width` explicitly from the already-known `target.w` right
-before measuring, instead of letting it cascade from the parent.
+width, not the frame's just-set target width) — so the note row's `width`
+is always set explicitly from the already-known `target.w` before
+measuring, never left to cascade from the frame.
 
 The frame shows a stack of layers, crossfading between whichever two are
 relevant for the clicked card: a base layer (the card's own thumbnail,
@@ -222,9 +231,32 @@ tiers" on top, in priority order:
    (via `embed.figma.com`) — removed because the user decided against
    using Figma; if that's ever revisited, `git log` has the exact
    implementation (verified against Figma's own docs) to reference rather
-   than re-deriving it. The iframe's `src` resets to `about:blank` once a
-   frame fully closes, so a closed embed doesn't keep running in the
-   background.
+   than re-deriving it.
+   **The embed is preloaded, not loaded on click.** Loading it while the
+   frame grows (map library, tiles, fonts — a same-origin iframe shares
+   the parent's main thread) made the open animation visibly drop frames
+   (measured: 3–7 dropped frames per first open on an M1 GPU; 300ms+ stalls
+   under CPU throttling). So `PRELOAD_DELAY_MS` (2s — a judgment call, not
+   tuned) after `window` load, the first `[data-live-url]` card's page is
+   loaded into the frame's single iframe in the background, already at its
+   final open size (so its map fits itself to the right viewport and
+   nothing inside relayouts during the grow), with `visibility: hidden`
+   while closed (keeps it out of tab order/screen readers). It stays loaded
+   after close, so reopening is instant — and keeps whatever state the
+   visitor left it in. If someone clicks before the preload has started,
+   the load is deferred until the grow finishes rather than competing with
+   it. Only one embed can be preloaded at a time (one iframe); a second
+   live card would replace it on open. Window resize while closed
+   re-sizes the hidden iframe to the new target box.
+   **Measuring this — gotcha**: default headless Playwright renders with
+   SwiftShader (software GL), which shows a 1–2s freeze on the first
+   reveal of the map's WebGL canvas that does *not* happen on a real GPU.
+   For animation smoothness numbers, launch with `channel: "chromium"` and
+   `--enable-gpu --use-angle=metal --ignore-gpu-blocklist` (check the
+   WebGL renderer string says Apple/Metal, not SwiftShader). Also already
+   tested and ruled out: "parking" the closed frame on-screen so the hidden
+   iframe isn't off-screen made no difference — the hidden off-screen
+   iframe still gets full-rate `requestAnimationFrame` callbacks.
 2. **Static detail picture** — if no `data-live-url` but there's a
    `data-image`, same crossfade behavior as before (this is how proj-1's
    and proj-2's pictures still work — nothing changed for them).

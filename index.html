@@ -68,16 +68,16 @@
     </div>
   </div>
   <div ref="{{ scrimRef }}" onClick="{{ close }}" style="position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 900ms cubic-bezier(0.29, 0.88, 0.29, 1);"></div>
-  <div ref="{{ frameRef }}" style="position: fixed; background: #ffffff; border-radius: 0px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
+  <div ref="{{ frameRef }}" style="position: fixed; overflow: hidden; background: #ffffff; border-radius: 0px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
     <img ref="{{ frameThumbRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0px; border: none; object-fit: cover; opacity: 0;" />
     <img ref="{{ frameImgRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0px; border: none; object-fit: cover; opacity: 0;" />
-    <iframe ref="{{ frameIframeRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0px; border: none; opacity: 0;"></iframe>
+    <iframe ref="{{ frameIframeRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0px; border: none; opacity: 0; visibility: hidden;"></iframe>
     <div ref="{{ frameNoteRef }}" style="position: absolute; top: 0; left: 0; right: 0; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 10px 24px; box-sizing: border-box; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.02em; color: #8a8a8a; text-align: center;">
       <span ref="{{ frameNoteTextRef }}"></span>
       <a ref="{{ frameNoteCtaRef }}" style="flex-shrink: 0; padding: 6px 14px; border: 1px solid #111111; border-radius: 999px; color: #111111; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; text-decoration: none; white-space: nowrap;" style-hover="background: #111111; color: #ffffff;"></a>
     </div>
-    <button ref="{{ closeBtnRef }}" type="button" onClick="{{ close }}" style="position: absolute; top: 0; left: 0; height: 56px; display: flex; align-items: center; padding: 0 20px 0 24px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
-    <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 24px 0 20px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a;" style-hover="color: #111111;">View Source</a>
+    <button ref="{{ closeBtnRef }}" type="button" onClick="{{ close }}" style="position: absolute; top: 0; left: 0; height: 56px; display: flex; align-items: center; padding: 0 20px 0 24px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
+    <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 24px 0 20px; white-space: nowrap; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a;" style-hover="color: #111111;">View Source</a>
   </div>
 </div>
 </x-dc>
@@ -97,6 +97,7 @@ const FRAME_CONTENT_BORDER = "1px solid rgba(0, 0, 0, 0.08)";
 const MOBILE_BREAKPOINT = 700;
 const MOBILE_FRAME_MARGIN = 16;
 const IFRAME_LOAD_TIMEOUT_MS = 5000;
+const PRELOAD_DELAY_MS = 2000;
 const OPEN_MS = 900;
 const CLOSE_MS = 900;
 const EASE = "cubic-bezier(0.29, 0.88, 0.29, 1)";
@@ -117,19 +118,33 @@ class Component extends DCLogic {
     this.scrimRef = React.createRef();
     this.isOpen = false;
     this.openedCard = null;
+    this.iframeCard = null;
+    this.iframeReady = false;
+    this.pendingReveal = null;
+    this.preloadTimer = null;
 
     this.onKey = (e) => { if (e.key === "Escape") this.close(); };
-    this.onResize = () => { if (this.isOpen) this.close(); };
+    this.onResize = () => {
+      if (this.isOpen) this.close();
+      this.syncPreloadedIframe();
+    };
+    this.onLoad = () => {
+      this.preloadTimer = window.setTimeout(this.preloadLiveEmbed, PRELOAD_DELAY_MS);
+    };
   }
 
   componentDidMount() {
     window.addEventListener("keydown", this.onKey);
     window.addEventListener("resize", this.onResize);
+    if (document.readyState === "complete") this.onLoad();
+    else window.addEventListener("load", this.onLoad, { once: true });
   }
 
   componentWillUnmount() {
     window.removeEventListener("keydown", this.onKey);
     window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("load", this.onLoad);
+    window.clearTimeout(this.preloadTimer);
   }
 
   getCardThumbUrl(card) {
@@ -176,6 +191,111 @@ class Component extends DCLogic {
     el.style.border = FRAME_CONTENT_BORDER;
   }
 
+  // Centers the demo note in the top row between Close and View Source when
+  // it fits on one line there; otherwise drops it to its own row below Close.
+  // Returns how far that pushes the content down past the usual buffer.
+  layoutNote(card, target) {
+    const note = this.frameNoteRef.current;
+    const text = this.frameNoteTextRef.current;
+    const cta = this.frameNoteCtaRef.current;
+    const closeBtn = this.closeBtnRef.current;
+    const sourceLink = this.sourceLinkRef.current;
+    const demoNote = card.dataset.demoNote || "";
+    if (!note || !text || !cta || !closeBtn || !sourceLink) return 0;
+    if (!demoNote) {
+      note.style.display = "none";
+      return 0;
+    }
+    note.style.display = "flex";
+    text.textContent = demoNote;
+    cta.textContent = "Request Access";
+    cta.href = card.dataset.demoCta || "#";
+    // Explicit, not cascaded from the frame: right after the frame's width
+    // changes, a cascaded width can still read stale in a synchronous measure.
+    note.style.width = target.w + "px";
+
+    const rowH = closeBtn.offsetHeight;
+    const sourceW = sourceLink.style.display === "none" ? 0 : sourceLink.offsetWidth;
+    const reserve = Math.max(closeBtn.offsetWidth, sourceW);
+    text.style.whiteSpace = "nowrap";
+    const gap = parseFloat(getComputedStyle(note).columnGap) || 0;
+    const needed = text.getBoundingClientRect().width + gap + cta.getBoundingClientRect().width;
+    if (needed <= target.w - reserve * 2) {
+      note.style.top = "0px";
+      note.style.height = rowH + "px";
+      note.style.padding = "0 " + reserve + "px";
+      note.style.flexWrap = "nowrap";
+      return 0;
+    }
+    text.style.whiteSpace = "normal";
+    note.style.top = rowH + "px";
+    note.style.height = "auto";
+    note.style.padding = "0 24px 12px";
+    note.style.flexWrap = "wrap";
+    return Math.max(0, rowH + note.getBoundingClientRect().height - FRAME_BUFFER);
+  }
+
+  // Per-card chrome, plus the iframe's box for live-embed cards. The iframe
+  // is sized once, in px, at its final open size and never animated with the
+  // frame: a preloaded page then lays out (and fits its map) at the size it's
+  // shown at, and doesn't relayout on every frame of the grow.
+  prepareFrame(card, target) {
+    const sourceLink = this.sourceLinkRef.current;
+    const repoUrl = card.dataset.repo || "";
+    if (sourceLink) {
+      if (repoUrl) {
+        sourceLink.href = repoUrl;
+        sourceLink.style.display = "";
+      } else {
+        sourceLink.removeAttribute("href");
+        sourceLink.style.display = "none";
+      }
+    }
+    const extraTop = this.layoutNote(card, target);
+    const iframe = this.frameIframeRef.current;
+    if (iframe && card.dataset.liveUrl) {
+      const top = FRAME_BUFFER + extraTop;
+      iframe.style.top = top + "px";
+      iframe.style.left = FRAME_BUFFER + "px";
+      iframe.style.width = target.w - FRAME_BUFFER * 2 + "px";
+      iframe.style.height = target.h - top - FRAME_BUFFER + "px";
+      iframe.style.borderRadius = FRAME_RADIUS + "px";
+      iframe.style.border = FRAME_CONTENT_BORDER;
+    }
+    return extraTop;
+  }
+
+  // The page stays loaded after the frame closes, so reopening is instant.
+  loadIframe(card) {
+    const iframe = this.frameIframeRef.current;
+    if (!iframe || this.iframeCard === card) return;
+    this.iframeCard = card;
+    this.iframeReady = false;
+    iframe.onload = () => {
+      this.iframeReady = true;
+      if (this.pendingReveal) this.pendingReveal();
+    };
+    iframe.src = card.dataset.liveUrl;
+  }
+
+  syncPreloadedIframe() {
+    if (this.isOpen || !this.iframeCard) return;
+    this.prepareFrame(this.iframeCard, this.computeFrameTarget());
+    const note = this.frameNoteRef.current;
+    if (note) note.style.display = "none";
+  }
+
+  // Loading the embed while the frame grows (map library, tiles, fonts on
+  // the same main thread) made the open animation drop frames, so it's
+  // loaded in the background ahead of any click instead.
+  preloadLiveEmbed = () => {
+    if (this.isOpen || this.iframeCard) return;
+    const card = this.gridRef.current && this.gridRef.current.querySelector("[data-live-url]");
+    if (!card) return;
+    this.loadIframe(card);
+    this.syncPreloadedIframe();
+  };
+
   open = (e) => {
     if (this.isOpen) return;
     const card = e.currentTarget;
@@ -198,35 +318,19 @@ class Component extends DCLogic {
 
     const imgSrc = card.dataset.image || "";
     const liveUrl = card.dataset.liveUrl || "";
-    const repoUrl = card.dataset.repo || "";
     const demoNote = card.dataset.demoNote || "";
-    const demoCta = card.dataset.demoCta || "";
     const thumbSrc = this.getCardThumbUrl(card);
     const frameImg = this.frameImgRef.current;
     const frameThumb = this.frameThumbRef.current;
     const frameIframe = this.frameIframeRef.current;
-    const sourceLink = this.sourceLinkRef.current;
-    const closeBtn = this.closeBtnRef.current;
     const frameNote = this.frameNoteRef.current;
-    const frameNoteText = this.frameNoteTextRef.current;
-    const frameNoteCta = this.frameNoteCtaRef.current;
 
-    if (closeBtn) closeBtn.style.top = "0px";
-    if (sourceLink) sourceLink.style.top = "0px";
     if (frameNote) {
       frameNote.style.transition = "none";
       frameNote.style.opacity = "0";
-      if (demoNote) {
-        frameNote.style.display = "flex";
-        if (frameNoteText) frameNoteText.textContent = demoNote;
-        if (frameNoteCta) {
-          frameNoteCta.textContent = "Request Access";
-          frameNoteCta.href = demoCta || "#";
-        }
-      } else {
-        frameNote.style.display = "none";
-      }
     }
+    const target = this.computeFrameTarget();
+    const extraTop = this.prepareFrame(card, target);
 
     if (frameThumb) {
       frameThumb.style.transition = "none";
@@ -241,38 +345,34 @@ class Component extends DCLogic {
       if (imgSrc) frameImg.src = imgSrc;
     }
     if (frameIframe) {
-      frameIframe.onload = null;
       frameIframe.style.transition = "none";
-      this.resetContentBox(frameIframe);
       frameIframe.style.opacity = "0";
+      frameIframe.style.visibility = "hidden";
       frameIframe.style.pointerEvents = "none";
-      frameIframe.src = liveUrl || "about:blank";
-    }
-    if (sourceLink) {
-      if (repoUrl) {
-        sourceLink.href = repoUrl;
-        sourceLink.style.display = "";
-      } else {
-        sourceLink.removeAttribute("href");
-        sourceLink.style.display = "none";
-      }
     }
 
     if (liveUrl && frameIframe) {
-      let loaded = false, boxDone = false, revealed = false;
+      let boxDone = false, timedOut = false, revealed = false;
       const tryReveal = () => {
-        if (revealed || !loaded || !boxDone) return;
+        if (revealed || !boxDone || !(this.iframeReady || timedOut)) return;
         if (this.openedCard !== card || !this.isOpen) return;
         revealed = true;
+        this.pendingReveal = null;
+        frameIframe.style.visibility = "visible";
         frameIframe.style.transition = "opacity " + OPEN_MS + "ms " + EASE;
         frameIframe.style.opacity = "1";
         frameIframe.style.pointerEvents = "auto";
         frameThumb.style.transition = "opacity " + OPEN_MS + "ms " + EASE;
         frameThumb.style.opacity = "0";
       };
-      frameIframe.onload = () => { loaded = true; tryReveal(); };
-      window.setTimeout(() => { loaded = true; tryReveal(); }, IFRAME_LOAD_TIMEOUT_MS);
-      window.setTimeout(() => { boxDone = true; tryReveal(); }, OPEN_MS);
+      this.pendingReveal = tryReveal;
+      window.setTimeout(() => { timedOut = true; tryReveal(); }, IFRAME_LOAD_TIMEOUT_MS);
+      window.setTimeout(() => {
+        boxDone = true;
+        // No-op when preloaded; otherwise loads only now, after the grow.
+        if (this.openedCard === card && this.isOpen) this.loadIframe(card);
+        tryReveal();
+      }, OPEN_MS);
     }
 
     requestAnimationFrame(() => {
@@ -283,7 +383,6 @@ class Component extends DCLogic {
         "height " + OPEN_MS + "ms " + EASE + ", " +
         "border-radius " + OPEN_MS + "ms " + EASE + ", " +
         "box-shadow " + OPEN_MS + "ms " + EASE;
-      const target = this.computeFrameTarget();
       frame.style.left = target.left + "px";
       frame.style.top = target.top + "px";
       frame.style.width = target.w + "px";
@@ -292,43 +391,16 @@ class Component extends DCLogic {
       scrim.style.opacity = "0.96";
       scrim.style.pointerEvents = "auto";
 
-      // Measured, not guessed: frame's width/height above are already set
-      // to their target (just not yet visually animated, since the
-      // transition hasn't painted), so reading frameNote's real rendered
-      // height here - after its text is in place - gives the actual
-      // wrapped height for this viewport/frame width instead of a fixed
-      // guess that could be too short (or too tall) once text wraps
-      // differently at different widths.
-      // frameNote's width normally cascades from its parent (`right: 0`
-      // against the frame's own width), but immediately after changing a
-      // transitioning ancestor's width, that cascade can still reflect the
-      // old (small-card) width for this synchronous measurement - set it
-      // explicitly from the already-known target width instead of relying
-      // on the cascade, so the measurement below reflects the real target
-      // layout right away.
-      if (frameNote) frameNote.style.width = target.w + "px";
-      const extraTop = demoNote && frameNote ? frameNote.getBoundingClientRect().height : 0;
-
       const contentTransition = ["top", "left", "width", "height", "border-radius"]
         .map((prop) => prop + " " + OPEN_MS + "ms " + EASE).join(", ");
-      [frameThumb, frameImg, frameIframe].forEach((el) => {
+      [frameThumb, frameImg].forEach((el) => {
         if (!el) return;
         el.style.transition = contentTransition;
         this.bufferContentBox(el, extraTop);
       });
 
-      const chromeTransition = "top " + OPEN_MS + "ms " + EASE;
-      if (closeBtn) {
-        closeBtn.style.transition = chromeTransition;
-        closeBtn.style.top = extraTop + "px";
-      }
-      if (sourceLink) {
-        sourceLink.style.transition = chromeTransition;
-        sourceLink.style.top = extraTop + "px";
-      }
       if (frameNote && demoNote) {
         frameNote.style.transition = "opacity " + OPEN_MS + "ms " + EASE;
-        frameNote.style.opacity = "0";
         requestAnimationFrame(() => {
           frameNote.style.opacity = "1";
         });
@@ -371,32 +443,21 @@ class Component extends DCLogic {
       frameImg.style.opacity = "0";
     }
     if (frameIframe) {
-      frameIframe.onload = null;
       frameIframe.style.transition = "opacity " + CLOSE_MS + "ms " + EASE;
       frameIframe.style.opacity = "0";
       frameIframe.style.pointerEvents = "none";
     }
+    this.pendingReveal = null;
 
     const contentCloseTransition = ["top", "left", "width", "height", "border-radius"]
       .map((prop) => ", " + prop + " " + CLOSE_MS + "ms " + EASE).join("");
-    [frameThumb, frameImg, frameIframe].forEach((el) => {
+    [frameThumb, frameImg].forEach((el) => {
       if (!el) return;
       el.style.transition += contentCloseTransition;
       this.resetContentBox(el);
     });
 
-    const closeBtn = this.closeBtnRef.current;
-    const sourceLink = this.sourceLinkRef.current;
     const frameNote = this.frameNoteRef.current;
-    const chromeCloseTransition = "top " + CLOSE_MS + "ms " + EASE;
-    if (closeBtn) {
-      closeBtn.style.transition = chromeCloseTransition;
-      closeBtn.style.top = "0px";
-    }
-    if (sourceLink) {
-      sourceLink.style.transition = chromeCloseTransition;
-      sourceLink.style.top = "0px";
-    }
     if (frameNote) {
       frameNote.style.transition = "opacity " + CLOSE_MS + "ms " + EASE;
       frameNote.style.opacity = "0";
@@ -417,9 +478,11 @@ class Component extends DCLogic {
     scrim.style.pointerEvents = "none";
 
     window.setTimeout(() => {
+      // Another card opened mid-close and owns the frame now.
+      if (this.isOpen) return;
       frame.style.opacity = "0";
       frame.style.pointerEvents = "none";
-      if (frameIframe) frameIframe.src = "about:blank";
+      if (frameIframe) frameIframe.style.visibility = "hidden";
       if (frameNote) frameNote.style.display = "none";
     }, CLOSE_MS);
 

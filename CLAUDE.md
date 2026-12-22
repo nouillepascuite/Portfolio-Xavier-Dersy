@@ -193,28 +193,67 @@ which content tier is shown; a project can have a repo link with a static
 picture, a live embed, or nothing at all.
 
 Project slots filled so far: proj-1 "Where Am I Going" has `data-live-url`
-pointing to `mockups/where-am-i-going.html` — a standalone, self-contained
-fake-data mockup (own file, not inlined into `index.html`; just another
-static file `serve` hosts, same as any image), built because the real app
+pointing to `mockups/where-am-i-going.html`, built because the real app
 (`where-am-i-going-production.up.railway.app`) is gated behind Google
 OAuth with a manually-curated allow-list in Google Cloud Console (project
 "Testing" status, not published) — most visitors couldn't get past a
-login wall, so embedding the real site wasn't useful as a demo. The
-mockup recreates the real app's visual design (colors/layout sampled
-directly from `images/Portfolio Showcase-selection.png` via Pillow, not
-guessed) with sample booking data reused from that same screenshot — a
-clickable list (left) that opens a detail panel (right, replacing a
-static "map" placeholder), both standalone and disconnected from any real
-backend. It carries its own banner + "Request Access" button
-(`mailto:xavier.dersy@dersy.com`, pre-filled subject/body asking for the
-requester's Google account email) — the realistic CTA given the OAuth
-gating, replacing a plain "Sign up" link that would've just hit the same
-login wall. Note its `.wrap` has extra top padding (`64px`, not the
-`24px` used elsewhere in that file) specifically to clear the portfolio
-frame's own "Close" button, which sits at the same top-left corner the
-embedded page's content would otherwise start at — found via a real
-visual check (the overlap was clearly visible on a mobile-width
-screenshot), not assumed away.
+login wall, so embedding the real site wasn't useful as a demo.
+
+**This file is a real render of the actual app's own source, not an
+approximation.** An earlier version hand-built the markup/CSS from scratch,
+sampling colors from a marketing screenshot via Pillow — the user explicitly
+rejected that ("I don't want to imagine a mockup from the screenshot, I want
+you to use the actual source code") and pointed at the real private repo
+(`github.com/nouillepascuite/where-am-i-going`, FastAPI + Jinja2,
+server-rendered, no frontend build step). The current file is produced by:
+1. Vendoring the real `templates/base.html`, `templates/index.html`,
+   `booking_display.py` (icon/color mapping), `static/css/{tokens,app}.css`,
+   `static/js/app.js`, and `static/favicon.svg` verbatim from that repo (via
+   `gh api repos/nouillepascuite/where-am-i-going/contents/<path>` —
+   `raw.githubusercontent.com` 404s since the repo is private).
+2. A standalone script, `render.py` (not checked into this repo — lives in a
+   scratchpad; re-derive it from the real repo if the demo ever needs
+   refreshing), that imports the real `icon_for`/`color_for` from
+   `booking_display.py` and a copy of the pure, DB-free `group_into_trips` /
+   `TripSection` / `_format_date_range` logic from the real
+   `backend/app/routes/home.py` (everything else in that module needs a live
+   DB/auth and isn't reusable). It builds ~7 fake `SimpleNamespace` "Booking"
+   objects (no real confirmation codes/addresses — the real repo's own
+   CLAUDE.md requires this), with explicit `hour`/`minute` per booking (a
+   `now + timedelta(days=N)` with no time override inherits the script's
+   actual run-time clock — hit this bug once, fixed via an `at(day_offset,
+   hour, minute)` helper), then renders the real `index.html` template
+   through Jinja2 with `mapbox_token=None` (deliberately — triggers the real
+   app's own legitimate "needs a Mapbox token" placeholder rather than
+   embedding a real API key in a public demo).
+3. Two small patches to the rendered output: asset paths rewritten from
+   absolute (`/static/...`) to relative (`static/...`, since this is served
+   from a `mockups/` subpath, not domain root) and `/auth/logout` → `#` (no
+   real logout endpoint).
+4. One patch to the vendored `app.js`: the sync button's real handler
+   streamed `/sync/run`; since there's no real backend here, it's replaced
+   with a fake instant "Checking inbox (demo)…" → "Up to date (demo data)"
+   sequence — same visual feedback, honestly labeled "(demo)" rather than
+   pretending to be real.
+5. A `.demo-wrap`/`.demo-banner` wrapper inserted around the real
+   `.app-shell` div: a banner with the demo disclaimer + "Request Access"
+   button (`mailto:xavier.dersy@dersy.com`, pre-filled subject/body asking
+   for the requester's Google account email — the realistic CTA given the
+   OAuth gating, there being no self-service signup) and `64px` top padding
+   (`.demo-wrap`) specifically to clear the portfolio frame's own "Close"
+   button, which sits at the same top-left corner the embedded page's
+   content would otherwise start at — found via a real visual check (the
+   overlap was clearly visible on a mobile-width screenshot), not assumed
+   away. `.demo-wrap .app-shell` overrides the real CSS's own
+   `height: 100vh` on `.app-shell` (higher specificity) so it shares
+   remaining space under the banner instead of claiming a second full
+   viewport height.
+
+Trip grouping/tagging ("Past"/"Upcoming"/would-be "Now") comes from the
+real `group_into_trips` logic running on the fake dates above, not
+hardcoded — so it'll re-tag correctly (or need new relative dates) as real
+time passes the fake ones by. Real Mapbox GL script loading is skipped
+entirely since `mapbox_token` is `None`.
 
 proj-2 "Brave Hearts for Ukraine", proj-3 "What Can I Cook?", proj-4
 (sparkles icon) have no `data-live-url` yet. proj-5 and proj-6 are still

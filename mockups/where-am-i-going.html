@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Am I Going — demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Archivo+Black&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --yellow: #fff964;
+    --cream: #fff9ef;
+    --card: #fffdf7;
+    --dark: #3e1d14;
+    --darker: #2a1209;
+    --muted: #8a7a70;
+    --green: #d9f27e;
+    --pink: #fac4e0;
+    --purple: #e098ec;
+    --lightblue: #cfeefb;
+    --blue: #86cdee;
+    --orange: #efc276;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--yellow); color: var(--dark);
+    font-family: 'DM Mono', ui-monospace, monospace;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 64px 24px 24px; }
+  .banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; margin-bottom: 20px; padding: 12px 16px;
+    background: var(--darker); color: #fff; border-radius: 12px;
+  }
+  .banner p { margin: 0; font-size: 12px; letter-spacing: 0.02em; line-height: 1.5; }
+  .banner a {
+    flex-shrink: 0; display: inline-block; background: var(--yellow); color: var(--darker);
+    text-decoration: none; font-weight: 500; font-size: 12px; letter-spacing: 0.04em;
+    text-transform: uppercase; padding: 10px 16px; border-radius: 8px;
+  }
+  header.app {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 14px; background: var(--yellow);
+    border: 2px solid var(--dark); display: flex; align-items: center; justify-content: center;
+  }
+  .logo svg { width: 22px; height: 22px; }
+  .brand h1 {
+    font-family: 'Archivo Black', 'DM Mono', sans-serif; font-size: 24px; margin: 0;
+    letter-spacing: -0.01em; text-transform: uppercase;
+  }
+  .brand .tag {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dark);
+    opacity: 0.7; margin-top: 2px;
+  }
+  .synced {
+    display: flex; align-items: center; gap: 8px; background: var(--cream);
+    border-radius: 999px; padding: 8px 14px; font-size: 11px; letter-spacing: 0.04em;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #6fae2e; display: inline-block; }
+
+  .panels { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .panels { grid-template-columns: 1fr; } }
+
+  .sidebar { background: var(--cream); border-radius: 16px; padding: 20px; }
+  .sidebar h2 {
+    font-family: 'Archivo Black', 'DM Mono', sans-serif; font-size: 22px; margin: 0 0 2px;
+    text-transform: uppercase; letter-spacing: -0.01em;
+  }
+  .sub { font-size: 11px; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 14px; }
+  .search {
+    width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #e8dcc8;
+    background: #fff; font-family: inherit; font-size: 12px; color: var(--muted); margin-bottom: 12px;
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .pill {
+    border: 1px solid #e8dcc8; background: #fff; border-radius: 999px; padding: 7px 14px;
+    font-family: inherit; font-size: 11px; letter-spacing: 0.03em; cursor: pointer; color: var(--dark);
+  }
+  .pill.active { background: var(--lightblue); border-color: var(--lightblue); font-weight: 500; }
+
+  .group-label {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 18px 0 8px;
+  }
+  .group-label .left { display: flex; align-items: center; gap: 8px; }
+  .group-label .pin { width: 9px; height: 9px; border-radius: 50%; }
+  .group-label .pin.now { background: #6fae2e; }
+  .group-label .pin.later { background: #e2605a; }
+  .group-label h3 {
+    font-family: 'Archivo Black', 'DM Mono', sans-serif; font-size: 16px; margin: 0;
+    text-transform: uppercase;
+  }
+  .group-label .meta { font-size: 10px; color: var(--muted); letter-spacing: 0.03em; }
+  .badge-pill {
+    font-size: 10px; letter-spacing: 0.03em; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid #e8dcc8; background: #fff;
+  }
+  .badge-pill.now { background: var(--green); border-color: var(--green); }
+
+  .row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-radius: 10px;
+    cursor: pointer; border: 1px solid transparent; background: none; width: 100%;
+    text-align: left; font-family: inherit;
+  }
+  .row:hover { background: #fff; }
+  .row.selected { background: #fff; border-color: var(--dark); }
+  .row .date { width: 34px; flex-shrink: 0; font-size: 12px; font-weight: 500; line-height: 1.2; }
+  .row .date span { display: block; font-size: 9px; color: var(--muted); font-weight: 400; }
+  .chip {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .row .info { flex: 1; min-width: 0; }
+  .row .info .kind { font-size: 9px; letter-spacing: 0.05em; color: var(--muted); display: block; }
+  .row .info .title { font-size: 13px; font-weight: 500; display: block; margin: 1px 0; }
+  .row .info .meta { font-size: 11px; color: var(--muted); }
+  .row .chev { color: var(--muted); flex-shrink: 0; }
+
+  .main-panel {
+    background: var(--dark); border-radius: 16px; min-height: 560px; position: relative;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .toggle-row { padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .toggle {
+    display: inline-flex; background: rgba(255,255,255,0.08); border-radius: 999px; padding: 4px;
+  }
+  .toggle button {
+    border: none; background: none; color: #fff; font-family: inherit; font-size: 11px;
+    letter-spacing: 0.04em; padding: 8px 16px; border-radius: 999px; cursor: pointer; opacity: 0.6;
+  }
+  .toggle button.active { background: var(--yellow); color: var(--dark); opacity: 1; font-weight: 500; }
+
+  .map-view { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  .map-view p { color: rgba(255,255,255,0.5); font-size: 12px; max-width: 280px; line-height: 1.6; margin: 0; }
+  .map-view .pin-demo { font-size: 32px; margin-bottom: 12px; }
+
+  .detail {
+    display: none; margin: 0 20px 20px; background: var(--card); border-radius: 14px; padding: 22px;
+  }
+  .detail.visible { display: block; }
+  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .detail-badge {
+    font-size: 10px; letter-spacing: 0.04em; padding: 5px 12px; border-radius: 999px;
+    background: var(--lightblue); display: inline-block;
+  }
+  .detail-close { border: none; background: none; cursor: pointer; font-size: 11px; color: var(--muted); font-family: inherit; }
+  .detail h4 {
+    font-family: 'Archivo Black', 'DM Mono', sans-serif; font-size: 28px; margin: 0 0 4px;
+    text-transform: uppercase; letter-spacing: -0.01em;
+  }
+  .detail .carrier { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
+  .detail .field { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #ece1cf; font-size: 13px; }
+  .detail .field .k { font-size: 9px; letter-spacing: 0.05em; color: var(--muted); display: block; }
+  .detail .disclaimer { font-size: 11px; color: var(--muted); margin: 14px 0; line-height: 1.5; }
+  .detail .actions { display: flex; gap: 10px; }
+  .detail .actions button {
+    font-family: inherit; font-size: 11px; letter-spacing: 0.02em; border-radius: 8px; padding: 9px 14px;
+    border: 1px solid #e8dcc8; background: #fff; cursor: default; color: var(--dark);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <p>This is a demo filled with sample data — the real app reads bookings from your own Gmail.<br>Currently in private beta, limited to approved Google accounts.</p>
+    <a href="mailto:xavier.dersy@dersy.com?subject=Access%20request%20-%20Where%20Am%20I%20Going&amp;body=Hi%20Xavier%2C%0D%0A%0D%0AI'd%20like%20to%20request%20access%20to%20Where%20Am%20I%20Going.%0D%0AMy%20Google%20account%20email%20is%3A%20%0D%0A%0D%0AThanks!">Request Access</a>
+  </div>
+
+  <header class="app">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3e1d14" stroke-width="2" stroke-linecap="round">
+          <circle cx="6" cy="18" r="2" fill="#3e1d14" stroke="none"/>
+          <circle cx="18" cy="7" r="2" fill="#efc276" stroke="none"/>
+          <path d="M7.5 16.5 L13 11" stroke-dasharray="2.2 2.2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Where Am I Going</h1>
+        <div class="tag">Booked, from your inbox</div>
+      </div>
+    </div>
+    <div class="synced"><span class="dot"></span> Synced 4 min ago</div>
+  </header>
+
+  <div class="panels">
+    <div class="sidebar">
+      <h2>Your Timeline</h2>
+      <p class="sub">3 trips · 11 bookings (sample data)</p>
+      <input class="search" type="text" placeholder="Search bookings and places" disabled />
+      <div class="pills">
+        <button class="pill active" data-filter="all">All</button>
+        <button class="pill" data-filter="transport">Transport</button>
+        <button class="pill" data-filter="stays">Stays</button>
+        <button class="pill" data-filter="experiences">Experiences</button>
+      </div>
+
+      <div class="group-label">
+        <div class="left"><span class="pin now"></span><h3>This Week</h3></div>
+        <span class="badge-pill now">Now</span>
+      </div>
+      <div id="group-week"></div>
+
+      <div class="group-label">
+        <div class="left"><span class="pin later"></span><h3>Lisbon</h3></div>
+        <span class="badge-pill">Upcoming</span>
+      </div>
+      <div id="group-lisbon"></div>
+    </div>
+
+    <div class="main-panel">
+      <div class="toggle-row">
+        <div class="toggle">
+          <button class="active" id="btn-timeline">Timeline</button>
+          <button id="btn-map">Map</button>
+        </div>
+      </div>
+      <div class="map-view" id="map-view">
+        <div>
+          <div class="pin-demo">📍</div>
+          <p>Map view — click a booking on the left to see its details here. (In the real app, this pane shows your route on a live map.)</p>
+        </div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var bookings = [
+    { id: 1, group: 'week', kind: 'RESTAURANT', title: 'Brat', meta: '19:00 · Table for 2', date: '06', month: 'AUG', chipBg: 'var(--pink)', icon: '🍽️',
+      badge: 'Restaurant', carrier: 'Walk-in booking confirmed via OpenTable',
+      fields: [['WHEN','Thu 6 Aug · 19:00'],['WHERE','Brat, Shoreditch, London'],['PARTY','Table for 2']] },
+    { id: 2, group: 'week', kind: 'CONCERT', title: 'The National', meta: '19:30 · Alexandra Palace · Block C', date: '09', month: 'AUG', chipBg: 'var(--purple)', icon: '🎫',
+      badge: 'Concert', carrier: 'Ticket found in a Ticketmaster confirmation',
+      fields: [['WHEN','Sun 9 Aug · Doors 19:30'],['WHERE','Alexandra Palace · Block C'],['CONFIRMATION','TM · 7YQ1···']] },
+    { id: 3, group: 'week', kind: 'TRAIN', title: 'London – Oxford', meta: '09:12 · GWR · off-peak return', date: '12', month: 'AUG', chipBg: 'var(--lightblue)', icon: '🚆',
+      badge: 'Train', carrier: 'Great Western Railway',
+      fields: [['WHEN','Wed 12 Aug · 09:12'],['WHERE','London Paddington → Oxford'],['CONFIRMATION','GWR · 4KX9···']] },
+    { id: 4, group: 'lisbon', kind: 'FLIGHT', title: 'LHR – LIS', meta: '07:25 · TAP Air Portugal · TP1363', date: '14', month: 'AUG', chipBg: 'var(--blue)', icon: '✈️',
+      badge: 'Flight · 1 of 6', carrier: 'TAP Air Portugal · TP1363',
+      fields: [['WHEN','Thu 14 Aug · 07:25'],['WHERE','Heathrow T2 to Lisbon'],['CONFIRMATION','TAP · 9KX2···']] },
+    { id: 5, group: 'lisbon', kind: 'TRANSFER', title: 'Airport – Alfama', meta: '11:10 · Welcome Pickups · sedan', date: '14', month: 'AUG', chipBg: 'var(--orange)', icon: '🚗',
+      badge: 'Transfer', carrier: 'Welcome Pickups',
+      fields: [['WHEN','Thu 14 Aug · 11:10'],['WHERE','Lisbon Airport → Alfama'],['CONFIRMATION','WP · 2210···']] },
+    { id: 6, group: 'lisbon', kind: 'STAY', title: 'Casa do Bairro', meta: 'from 15:00 · Alfama · 4 nights', date: '14', month: 'AUG', chipBg: 'var(--orange)', icon: '🏠',
+      badge: 'Stay', carrier: 'Booked via Airbnb',
+      fields: [['CHECK-IN','Thu 14 Aug · from 15:00'],['WHERE','Alfama, Lisbon'],['LENGTH','4 nights']] },
+    { id: 7, group: 'lisbon', kind: 'EXPERIENCE', title: 'Fado dinner, Clube de Fado', meta: '20:30 · Table for 2 · set menu', date: '15', month: 'AUG', chipBg: 'var(--purple)', icon: '🎵',
+      badge: 'Experience', carrier: 'Reservation confirmed by email',
+      fields: [['WHEN','Fri 15 Aug · 20:30'],['WHERE','Clube de Fado, Alfama'],['PARTY','Table for 2 · set menu']] }
+  ];
+
+  function rowHtml(b) {
+    return '<button class="row" data-id="' + b.id + '">' +
+      '<span class="date">' + b.date + '<span>' + b.month + '</span></span>' +
+      '<span class="chip" style="background:' + b.chipBg + '">' + b.icon + '</span>' +
+      '<span class="info"><span class="kind">' + b.kind + '</span><span class="title">' + b.title + '</span><span class="meta">' + b.meta + '</span></span>' +
+      '<span class="chev">›</span>' +
+    '</button>';
+  }
+
+  document.getElementById('group-week').innerHTML = bookings.filter(function(b){return b.group==='week';}).map(rowHtml).join('');
+  document.getElementById('group-lisbon').innerHTML = bookings.filter(function(b){return b.group==='lisbon';}).map(rowHtml).join('');
+
+  var mapView = document.getElementById('map-view');
+  var detail = document.getElementById('detail');
+  var btnTimeline = document.getElementById('btn-timeline');
+  var btnMap = document.getElementById('btn-map');
+
+  function showDetail(b) {
+    detail.innerHTML =
+      '<div class="detail-head">' +
+        '<span class="detail-badge">' + b.badge + '</span>' +
+        '<button class="detail-close" data-close="1">Back to map ✕</button>' +
+      '</div>' +
+      '<h4>' + b.title + '</h4>' +
+      '<p class="carrier">' + b.carrier + '</p>' +
+      b.fields.map(function(f){
+        return '<div class="field"><div style="flex:1"><span class="k">' + f[0] + '</span>' + f[1] + '</div></div>';
+      }).join('') +
+      '<p class="disclaimer">Sample data for this demo — only you would see this in the real app.</p>' +
+      '<div class="actions"><button disabled>View email</button><button disabled>Add to calendar</button></div>';
+    detail.classList.add('visible');
+    mapView.style.display = 'none';
+    document.querySelectorAll('.row').forEach(function(r){ r.classList.toggle('selected', r.dataset.id == b.id); });
+    btnTimeline.classList.add('active');
+    btnMap.classList.remove('active');
+  }
+
+  function showMap() {
+    detail.classList.remove('visible');
+    mapView.style.display = 'flex';
+    document.querySelectorAll('.row').forEach(function(r){ r.classList.remove('selected'); });
+  }
+
+  document.querySelectorAll('.row').forEach(function(row) {
+    row.addEventListener('click', function() {
+      var b = bookings.find(function(x){ return x.id == row.dataset.id; });
+      if (b) showDetail(b);
+    });
+  });
+
+  detail.addEventListener('click', function(e) {
+    if (e.target && e.target.dataset.close) showMap();
+  });
+
+  btnMap.addEventListener('click', function() {
+    showMap();
+    btnMap.classList.add('active');
+    btnTimeline.classList.remove('active');
+  });
+  btnTimeline.addEventListener('click', function() {
+    btnTimeline.classList.add('active');
+    btnMap.classList.remove('active');
+    if (!detail.classList.contains('visible')) showMap();
+  });
+
+  document.querySelectorAll('.pill').forEach(function(p) {
+    p.addEventListener('click', function() {
+      document.querySelectorAll('.pill').forEach(function(x){ x.classList.remove('active'); });
+      p.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

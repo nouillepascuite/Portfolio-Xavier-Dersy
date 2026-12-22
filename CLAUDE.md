@@ -113,6 +113,18 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
   Railway's Nixpacks builder detects Node from `package.json` and runs it.
 - Deploy with `railway up --ci` from the project root once linked
   (`railway status` to check the link, `railway init` if not yet linked).
+- **Don't add `-s`/`--single` to the `serve` command.** Found the hard way:
+  it rewrites any URL that doesn't resolve to an exact match (including a
+  `.html` file reached via `serve`'s own clean-URL redirect, which strips
+  the extension before resolving it — the stripped path then doesn't match
+  anything, falls through to the SPA rewrite, and silently serves the root
+  `index.html` instead) back to the root page. That broke
+  `mockups/where-am-i-going.html` being reachable at all — it loaded the
+  main portfolio page's markup/script instead, with no error beyond a
+  confusing "Unexpected token '<'" from the mismatched inline script. This
+  project has no client-side routing, so there was never a reason for `-s`
+  — plain `npx serve . -l $PORT` is correct and was verified to still
+  serve `/`, every image, and genuine 404s correctly.
 
 ## Status
 `index.html` (renamed from `Portfolio.dc.html`) is a 6-slot project grid
@@ -180,18 +192,33 @@ content tier it uses — this shows/hides a "View Source" link, top-right
 which content tier is shown; a project can have a repo link with a static
 picture, a live embed, or nothing at all.
 
-Project slots filled so far: proj-1 "Where Am I Going" (has a detail
-picture), proj-2 "Brave Hearts for Ukraine", proj-3 "What Can I Cook?",
-proj-4 (sparkles icon). proj-5 and proj-6 are still empty placeholders.
-None currently have `data-live-url` or `data-repo` set yet — verified the
-mechanism works end-to-end with `example.com` (confirmed via `curl -sI`
-that it sends no framing-blocking headers) during development, then
-reverted that test data before committing (per this file's "don't invent
-unspecified content" rule) rather than ship a fake placeholder as if it
-were real project content. Note: the URL shown in a "Where Am I Going"
-marketing screenshot (`where-am-i-going.up.railway.app`) currently
-returns 404 ("Application not found") — it's not live right now, so
-don't assume it's wireable as a `data-live-url` without checking first.
+Project slots filled so far: proj-1 "Where Am I Going" has `data-live-url`
+pointing to `mockups/where-am-i-going.html` — a standalone, self-contained
+fake-data mockup (own file, not inlined into `index.html`; just another
+static file `serve` hosts, same as any image), built because the real app
+(`where-am-i-going-production.up.railway.app`) is gated behind Google
+OAuth with a manually-curated allow-list in Google Cloud Console (project
+"Testing" status, not published) — most visitors couldn't get past a
+login wall, so embedding the real site wasn't useful as a demo. The
+mockup recreates the real app's visual design (colors/layout sampled
+directly from `images/Portfolio Showcase-selection.png` via Pillow, not
+guessed) with sample booking data reused from that same screenshot — a
+clickable list (left) that opens a detail panel (right, replacing a
+static "map" placeholder), both standalone and disconnected from any real
+backend. It carries its own banner + "Request Access" button
+(`mailto:xavier.dersy@dersy.com`, pre-filled subject/body asking for the
+requester's Google account email) — the realistic CTA given the OAuth
+gating, replacing a plain "Sign up" link that would've just hit the same
+login wall. Note its `.wrap` has extra top padding (`64px`, not the
+`24px` used elsewhere in that file) specifically to clear the portfolio
+frame's own "Close" button, which sits at the same top-left corner the
+embedded page's content would otherwise start at — found via a real
+visual check (the overlap was clearly visible on a mobile-width
+screenshot), not assumed away.
+
+proj-2 "Brave Hearts for Ukraine", proj-3 "What Can I Cook?", proj-4
+(sparkles icon) have no `data-live-url` yet. proj-5 and proj-6 are still
+empty placeholders. None currently have `data-repo` set.
 
 `Portfolio-export.dc.html` has drifted significantly from `index.html`
 (still has the old lightbox code, placeholder name/email, different

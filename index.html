@@ -71,7 +71,9 @@
   <div ref="{{ frameRef }}" style="position: fixed; background: #ffffff; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
     <img ref="{{ frameThumbRef }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;" />
     <img ref="{{ frameImgRef }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;" />
+    <iframe ref="{{ frameIframeRef }}" style="position: absolute; inset: 0; width: 100%; height: 100%; border: none; opacity: 0;"></iframe>
     <button type="button" onClick="{{ close }}" style="position: absolute; top: 24px; left: 24px; padding: 12px; background: none; border: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;">Close</button>
+    <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 24px; right: 24px; padding: 12px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a;" style-hover="color: #111111;">View Source</a>
   </div>
 </div>
 </x-dc>
@@ -87,6 +89,8 @@ const FRAME_H = 868;
 const FRAME_MARGIN = 24;
 const MOBILE_BREAKPOINT = 700;
 const MOBILE_FRAME_MARGIN = 16;
+const FIGMA_EMBED_HOST = "xavier-dersy-portfolio";
+const IFRAME_LOAD_TIMEOUT_MS = 5000;
 const OPEN_MS = 900;
 const CLOSE_MS = 900;
 const EASE = "cubic-bezier(0.29, 0.88, 0.29, 1)";
@@ -98,6 +102,8 @@ class Component extends DCLogic {
     this.frameRef = React.createRef();
     this.frameImgRef = React.createRef();
     this.frameThumbRef = React.createRef();
+    this.frameIframeRef = React.createRef();
+    this.sourceLinkRef = React.createRef();
     this.scrimRef = React.createRef();
     this.isOpen = false;
     this.openedCard = null;
@@ -119,6 +125,17 @@ class Component extends DCLogic {
   getCardThumbUrl(card) {
     const slot = card.querySelector("image-slot");
     return (slot && slot.getAttribute("src")) || "";
+  }
+
+  toFigmaEmbedUrl(protoUrl) {
+    try {
+      const u = new URL(protoUrl);
+      u.hostname = "embed.figma.com";
+      u.searchParams.set("embed-host", FIGMA_EMBED_HOST);
+      return u.toString();
+    } catch (e) {
+      return "";
+    }
   }
 
   computeFrameTarget() {
@@ -153,9 +170,14 @@ class Component extends DCLogic {
     frame.style.pointerEvents = "auto";
 
     const imgSrc = card.dataset.image || "";
+    const protoUrl = card.dataset.figmaProto || "";
+    const repoUrl = card.dataset.repo || "";
     const thumbSrc = this.getCardThumbUrl(card);
     const frameImg = this.frameImgRef.current;
     const frameThumb = this.frameThumbRef.current;
+    const frameIframe = this.frameIframeRef.current;
+    const sourceLink = this.sourceLinkRef.current;
+
     if (frameThumb) {
       frameThumb.style.transition = "none";
       if (thumbSrc) frameThumb.src = thumbSrc;
@@ -165,6 +187,39 @@ class Component extends DCLogic {
       frameImg.style.transition = "none";
       frameImg.style.opacity = "0";
       if (imgSrc) frameImg.src = imgSrc;
+    }
+    if (frameIframe) {
+      frameIframe.onload = null;
+      frameIframe.style.transition = "none";
+      frameIframe.style.opacity = "0";
+      frameIframe.style.pointerEvents = "none";
+      frameIframe.src = protoUrl ? this.toFigmaEmbedUrl(protoUrl) : "about:blank";
+    }
+    if (sourceLink) {
+      if (repoUrl) {
+        sourceLink.href = repoUrl;
+        sourceLink.style.display = "";
+      } else {
+        sourceLink.removeAttribute("href");
+        sourceLink.style.display = "none";
+      }
+    }
+
+    if (protoUrl && frameIframe) {
+      let loaded = false, boxDone = false, revealed = false;
+      const tryReveal = () => {
+        if (revealed || !loaded || !boxDone) return;
+        if (this.openedCard !== card || !this.isOpen) return;
+        revealed = true;
+        frameIframe.style.transition = "opacity " + OPEN_MS + "ms " + EASE;
+        frameIframe.style.opacity = "1";
+        frameIframe.style.pointerEvents = "auto";
+        frameThumb.style.transition = "opacity " + OPEN_MS + "ms " + EASE;
+        frameThumb.style.opacity = "0";
+      };
+      frameIframe.onload = () => { loaded = true; tryReveal(); };
+      window.setTimeout(() => { loaded = true; tryReveal(); }, IFRAME_LOAD_TIMEOUT_MS);
+      window.setTimeout(() => { boxDone = true; tryReveal(); }, OPEN_MS);
     }
 
     requestAnimationFrame(() => {
@@ -182,14 +237,16 @@ class Component extends DCLogic {
       scrim.style.opacity = "0.96";
       scrim.style.pointerEvents = "auto";
 
-      const crossfadeMs = imgSrc ? OPEN_MS : OPEN_MS / 2;
-      if (frameThumb) {
-        frameThumb.style.transition = "opacity " + crossfadeMs + "ms " + EASE;
-        frameThumb.style.opacity = "0";
-      }
-      if (frameImg && imgSrc) {
-        frameImg.style.transition = "opacity " + crossfadeMs + "ms " + EASE;
-        frameImg.style.opacity = "1";
+      if (!protoUrl) {
+        const crossfadeMs = imgSrc ? OPEN_MS : OPEN_MS / 2;
+        if (frameThumb) {
+          frameThumb.style.transition = "opacity " + crossfadeMs + "ms " + EASE;
+          frameThumb.style.opacity = "0";
+        }
+        if (frameImg && imgSrc) {
+          frameImg.style.transition = "opacity " + crossfadeMs + "ms " + EASE;
+          frameImg.style.opacity = "1";
+        }
       }
     });
   };
@@ -207,6 +264,7 @@ class Component extends DCLogic {
     const thumbSrc = this.getCardThumbUrl(card);
     const frameImg = this.frameImgRef.current;
     const frameThumb = this.frameThumbRef.current;
+    const frameIframe = this.frameIframeRef.current;
     if (frameThumb) {
       frameThumb.style.transition = "opacity " + CLOSE_MS + "ms " + EASE;
       frameThumb.style.opacity = thumbSrc ? "1" : "0";
@@ -214,6 +272,12 @@ class Component extends DCLogic {
     if (frameImg) {
       frameImg.style.transition = "opacity " + CLOSE_MS + "ms " + EASE;
       frameImg.style.opacity = "0";
+    }
+    if (frameIframe) {
+      frameIframe.onload = null;
+      frameIframe.style.transition = "opacity " + CLOSE_MS + "ms " + EASE;
+      frameIframe.style.opacity = "0";
+      frameIframe.style.pointerEvents = "none";
     }
 
     frame.style.transition =
@@ -231,6 +295,7 @@ class Component extends DCLogic {
     window.setTimeout(() => {
       frame.style.opacity = "0";
       frame.style.pointerEvents = "none";
+      if (frameIframe) frameIframe.src = "about:blank";
     }, CLOSE_MS);
 
     this.openedCard = null;
@@ -243,6 +308,8 @@ class Component extends DCLogic {
       frameRef: this.frameRef,
       frameImgRef: this.frameImgRef,
       frameThumbRef: this.frameThumbRef,
+      frameIframeRef: this.frameIframeRef,
+      sourceLinkRef: this.sourceLinkRef,
       scrimRef: this.scrimRef,
       open: this.open,
       close: this.close,

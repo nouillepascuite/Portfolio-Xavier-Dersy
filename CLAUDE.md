@@ -143,23 +143,47 @@ Close button's tap target was also enlarged (`padding: 12px`, was `4px`) for
 touch. `image-slot.js` handles per-tile images, `support.js` is the Claude
 Design runtime.
 
-The frame shows two stacked, crossfading `<img>` layers (both
-`object-fit: cover`): a base layer (the clicked card's own thumbnail, read
-generically from its `<image-slot src="...">` attribute via
-`getCardThumbUrl()` — not hardcoded per card) and a detail layer (a bigger
-picture, set via a `data-image="..."` attribute on the card, currently only
-on proj-1). The base layer snaps to match the card instantly at click time
-(so there's no white flash), then crossfades into the detail picture in
-sync with the frame's own grow/shrink transition and easing — same duration
-if a detail picture exists, half duration fading to blank if not (most
-projects still have no detail picture, so their frame opens with a quick
-thumbnail flourish and settles to blank, not a dead white box for the whole
-animation). Add a project's detail picture by setting `data-image` on its
-card div; the base/thumbnail layer needs no per-project wiring at all.
+The frame shows a stack of layers, crossfading between whichever two are
+relevant for the clicked card: a base layer (the card's own thumbnail,
+read generically from its `<image-slot src="...">` attribute via
+`getCardThumbUrl()` — not hardcoded per card) that snaps to match the card
+instantly at click time (no white flash), plus one of three "content
+tiers" on top, in priority order:
+1. **Interactive Figma prototype** — if the card has `data-figma-proto`
+   (the plain `figma.com/proto/...` share link), it's transformed via
+   `toFigmaEmbedUrl()` into the real embed format
+   (`embed.figma.com/proto/...&embed-host=xavier-dersy-portfolio` — the
+   `embed-host` value is just a free-form identifier, not a registered
+   one) and loaded into an `<iframe>`. The crossfade from thumbnail to
+   iframe only fires once *both* the frame has finished its grow
+   animation *and* the iframe's `load` event has actually fired (with a
+   5s safety-net timeout in case `load` never fires) — Figma prototypes
+   can take a couple seconds to load, so revealing on a fixed timer alone
+   risked showing a blank iframe mid-crossfade. The Figma file must be
+   set to link-shareable ("Anyone with the link can view") or the embed
+   shows nothing to a logged-out visitor. The iframe's `src` is reset to
+   `about:blank` once a frame fully closes, so a closed prototype doesn't
+   keep running in the background.
+2. **Static detail picture** — if no `data-figma-proto` but there's a
+   `data-image`, same crossfade behavior as before (this is how proj-1's
+   and proj-2's pictures still work — nothing changed for them).
+3. **Blank** — if neither, the thumbnail just fades out over half the
+   open duration, settling to the intentional blank frame.
+
+A card can also carry `data-repo` (a GitHub URL) independently of which
+content tier it uses — this shows/hides a "View Source" link, top-right
+(mirroring "Close," top-left), opening in a new tab. It has no bearing on
+which content tier is shown; a project can have a repo link with a static
+picture, a Figma embed, or nothing at all.
 
 Project slots filled so far: proj-1 "Where Am I Going" (has a detail
 picture), proj-2 "Brave Hearts for Ukraine", proj-3 "What Can I Cook?",
 proj-4 (sparkles icon). proj-5 and proj-6 are still empty placeholders.
+None currently have `data-figma-proto` or `data-repo` set yet — verified
+the mechanism works end-to-end with a real public Figma file during
+development, then reverted that test data before committing (per this
+file's "don't invent unspecified content" rule) rather than ship a fake
+placeholder as if it were real project content.
 
 `Portfolio-export.dc.html` has drifted significantly from `index.html`
 (still has the old lightbox code, placeholder name/email, different

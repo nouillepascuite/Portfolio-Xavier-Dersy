@@ -193,7 +193,10 @@
   detailClose.addEventListener("click", closeDetail);
 
   // ---------------------------------------------------------------- //
-  // Map (Mapbox GL, only if a token is configured)                    //
+  // Map (MapLibre GL in this demo, a free/keyless fork of Mapbox GL   //
+  // with the same Map/Marker/LngLatBounds API - the real app uses    //
+  // Mapbox GL itself, which needs an account-scoped token; swapped    //
+  // here so a real token isn't sitting exposed in public page source) //
   // ---------------------------------------------------------------- //
 
   const markersById = {};
@@ -265,7 +268,7 @@
     const el = document.createElement("div");
     el.className = "map-pin";
     el.style.background = color;
-    new mapboxgl.Marker({ element: el }).setLngLat(lngLat).addTo(map);
+    new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(map);
   }
 
   function addBookingPaths(map, located) {
@@ -304,23 +307,27 @@
   }
 
   async function initMap() {
-    if (typeof mapboxgl === "undefined" || !window.WAIG.mapboxToken) return;
+    if (typeof maplibregl === "undefined" || !window.WAIG.mapboxToken) return;
 
-    mapboxgl.accessToken = window.WAIG.mapboxToken;
-    const map = new mapboxgl.Map({
+    const map = new maplibregl.Map({
       container: "map-canvas",
-      style: "mapbox://styles/mapbox/light-v11",
+      // Free, keyless CARTO vector basemap (OSM data) - no API token to
+      // leak, unlike Mapbox's own hosted styles.
+      style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
       center: [10, 25],
       zoom: 1.3,
-      // Newer Mapbox styles default to globe themselves - has to be
-      // explicit to actually get the flat map.
+      // Newer Mapbox/MapLibre styles default to globe themselves - has to
+      // be explicit to actually get the flat map.
       projection: "mercator",
     });
     window.WAIG_MAP = map;
 
     let located = [];
     try {
-      const res = await fetch("/api/bookings");
+      // Real app fetches /api/bookings (a live DB query); this demo has no
+      // backend, so it's a static JSON file with the same list[Booking]
+      // shape instead.
+      const res = await fetch("static/data/bookings.json");
       const bookings = await res.json();
       const now = new Date();
       // Mirrors group_into_trips' past/upcoming split server-side: a
@@ -351,7 +358,7 @@
         e.stopPropagation();
         selectBooking(booking.id);
       });
-      const marker = new mapboxgl.Marker({ element: el }).setLngLat([booking.lng, booking.lat]).addTo(map);
+      const marker = new maplibregl.Marker({ element: el }).setLngLat([booking.lng, booking.lat]).addTo(map);
       markersById[booking.id] = marker;
     });
 
@@ -359,7 +366,7 @@
     addBookingPaths(map, located);
 
     if (located.length > 0) {
-      const bounds = new mapboxgl.LngLatBounds();
+      const bounds = new maplibregl.LngLatBounds();
       located.forEach((b) => {
         bounds.extend([b.lng, b.lat]);
         if (b.destination_lat != null && b.destination_lng != null) {

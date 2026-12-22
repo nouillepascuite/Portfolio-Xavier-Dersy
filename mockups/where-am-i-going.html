@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
     <link rel="stylesheet" href="static/css/tokens.css" />
     <link rel="stylesheet" href="static/css/app.css" />
+    
     <style>
       .demo-wrap {
         height: 100vh;
@@ -52,7 +53,7 @@
     </style>
   </head>
   <body>
-
+    
 
   <div class="demo-wrap">
     <div class="demo-banner">
@@ -411,11 +412,6 @@
         <div id="map-canvas"></div>
         <div class="map-note" id="map-note" hidden></div>
         
-          <div class="map-placeholder" id="map-placeholder">
-            <i class="ph-bold ph-map-trifold"></i>
-            <p>The map needs a Mapbox token. Add <code>MAPBOX_TOKEN</code> to your environment to see a basemap here.</p>
-          </div>
-        
 
         <div class="detail-panel" id="detail-panel" hidden>
           <div class="detail-accent" id="detail-accent"></div>
@@ -460,10 +456,14 @@
   </div>
 
   
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  
   <script>
-    window.WAIG = { mapboxToken: null };
+    window.WAIG = { mapboxToken: "demo" };
   </script>
   <script src="static/js/app.js"></script>
+
 
   </div>
   </body>

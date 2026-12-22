@@ -223,18 +223,40 @@ server-rendered, no frontend build step). The current file is produced by:
    `now + timedelta(days=N)` with no time override inherits the script's
    actual run-time clock — hit this bug once, fixed via an `at(day_offset,
    hour, minute)` helper), then renders the real `index.html` template
-   through Jinja2 with `mapbox_token=None` (deliberately — triggers the real
-   app's own legitimate "needs a Mapbox token" placeholder rather than
-   embedding a real API key in a public demo).
+   through Jinja2 with `mapbox_token="demo"` — a truthy placeholder string,
+   not a real credential, whose only job is to satisfy the template's
+   `{% if mapbox_token %}` gate so it emits the map script tags instead of
+   its own "needs a Mapbox token" placeholder. `render.py` also dumps the
+   same fake bookings to `bookings.json` (same field names as the real
+   `list[Booking]` response from `backend/app/routes/bookings_api.py`'s
+   `/api/bookings`) for the map layer described below.
 3. Two small patches to the rendered output: asset paths rewritten from
    absolute (`/static/...`) to relative (`static/...`, since this is served
    from a `mockups/` subpath, not domain root) and `/auth/logout` → `#` (no
    real logout endpoint).
-4. One patch to the vendored `app.js`: the sync button's real handler
-   streamed `/sync/run`; since there's no real backend here, it's replaced
-   with a fake instant "Checking inbox (demo)…" → "Up to date (demo data)"
-   sequence — same visual feedback, honestly labeled "(demo)" rather than
-   pretending to be real.
+4. Three patches to the vendored `app.js`:
+   - The sync button's real handler streamed `/sync/run`; since there's no
+     real backend here, it's replaced with a fake instant "Checking inbox
+     (demo)…" → "Up to date (demo data)" sequence — same visual feedback,
+     honestly labeled "(demo)" rather than pretending to be real.
+   - **Mapbox GL → MapLibre GL.** The real app uses Mapbox GL JS, which
+     needs an account-scoped access token — embedding one in this public
+     portfolio's page source would let anyone lift and spend against it.
+     MapLibre GL is an API-compatible fork (same `Map`/`Marker`/
+     `LngLatBounds` classes, same method names) so the swap is just a
+     rename (`mapboxgl` → `maplibregl` everywhere, incl. the CDN
+     `<script>`/`<link>` tags) plus pointing `style:` at a free, keyless
+     vector basemap (`https://basemaps.cartocdn.com/gl/positron-gl-style/style.json`
+     — CARTO's own Positron style over OpenStreetMap data, self-contained,
+     no key required) instead of `mapbox://styles/mapbox/light-v11`. All
+     the real map logic — marker placement, `setActivePin`, the
+     `greatCircleArc()`/`addBookingPaths()` greatcircle route-line drawing
+     for bookings that have a `destination_lat`/`destination_lng` (the
+     flight and the airport transfer, in this sample data), `flyTo` on
+     selection, `fitBounds` on load — is untouched.
+   - The real `initMap()` fetches `/api/bookings` (a live DB query); with
+     no backend here it fetches the static `static/data/bookings.json`
+     (same shape) instead — one URL changed, nothing else.
 5. A `.demo-wrap`/`.demo-banner` wrapper inserted around the real
    `.app-shell` div: a banner with the demo disclaimer + "Request Access"
    button (`mailto:xavier.dersy@dersy.com`, pre-filled subject/body asking
@@ -252,8 +274,11 @@ server-rendered, no frontend build step). The current file is produced by:
 Trip grouping/tagging ("Past"/"Upcoming"/would-be "Now") comes from the
 real `group_into_trips` logic running on the fake dates above, not
 hardcoded — so it'll re-tag correctly (or need new relative dates) as real
-time passes the fake ones by. Real Mapbox GL script loading is skipped
-entirely since `mapbox_token` is `None`.
+time passes the fake ones by. The map correctly omits pins for past
+bookings (same `end_at >= now` filter the real `initMap()` applies) while
+still flying to/highlighting them from the timeline, since that part of
+`selectBooking()` uses the row's own `data-lat`/`data-lng`, not the map's
+pin set.
 
 proj-2 "Brave Hearts for Ukraine", proj-3 "What Can I Cook?", proj-4
 (sparkles icon) have no `data-live-url` yet. proj-5 and proj-6 are still

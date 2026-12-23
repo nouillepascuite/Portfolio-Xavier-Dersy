@@ -183,23 +183,18 @@ button, input {
   min-width: 0;
 }
 .app-header .brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
+  width: 42px;
+  height: 42px;
   background: var(--brand-yellow);
-  border: 2px solid var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
 }
+.app-header .brand-mark svg { display: block; width: 100%; height: 100%; }
 .app-header .brand-name {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: var(--fs-h3);
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 800;
+  font-size: 23px;
+  letter-spacing: -0.035em;
+  word-spacing: 0.08em;
   line-height: 1;
 }
 .app-header .brand-tagline {
@@ -671,6 +666,8 @@ button, input {
      rest go. */
   .app-header { padding: 10px var(--space-3); gap: var(--space-2); }
   .app-header .brand-tagline { display: none; }
+  .app-header .brand-mark { width: 36px; height: 36px; }
+  .app-header .brand-name { font-size: 19px; }
   /* Hidden by default (see above), but shown while a sync is actually
      running or has something to report - that's exactly when it matters,
      mobile included. Kept narrow so it can't push other header controls
@@ -685,6 +682,12 @@ button, input {
   .user-summary .email { display: none; }
 
   .timeline-header { padding: var(--space-3) var(--space-4) var(--space-2); }
+}
+
+/* Portfolio frame on a phone (~246px): no room for the name, so the arrow
+   stands alone, as the logo rules allow. */
+@media (max-width: 380px) {
+  .app-header .brand-name { display: none; }
 }
 
 /* ---------------------------------------------------------------- */

@@ -124,6 +124,17 @@ mentions of "6 cards", proj-1 being first, and a single shared iframe.
 - Each live card has its own iframe (`selectEmbed()`, created in JS inside
   the embed box), all preloaded, so both open with the zoom.
 
+## Where Am I Going logo (proj-1), 2026-12
+New logo: the "Full speed" arrow from the user's Claude Design project
+"Where am I going" (`project/Marketing Assets.dc.html`, "Logo system").
+- Card image `images/Where Am I Going-selection.png`: arrow only, 330px of
+  960 wide, centered on `#FFF964` (user's picks).
+- Mockup header and `mockups/static/favicon.svg` use the small version
+  (wider gaps, for 64px and below) on a flat yellow square, with the name
+  in Archivo 800, normal case. This is a deliberate difference from the
+  vendored app source; keep it if the mockup is re-rendered.
+- The logo rules forbid rounding, shadows, or another typeface for the name.
+
 ## Brave Hearts card (proj-2): linked aid demo
 Opens `mockups/brave-hearts/demo.html` (replaced the old static Component
 Sheet picture; supersedes "proj-2 has no `data-live-url`" below). Pick one

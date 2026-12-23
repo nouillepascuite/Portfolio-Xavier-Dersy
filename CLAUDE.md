@@ -107,6 +107,22 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 - **Re-check the core constraint after every change**: one page, no
   scroll, at common screen sizes.
 
+## Outreach card (newest, first in the row)
+Added 2026-12 at the user's request; the empty placeholder cards
+(proj-5/6) were removed then, leaving 5 cards. This supersedes older
+mentions of "6 cards", proj-1 being first, and a single shared iframe.
+- Card image `images/Outreach-selection.png`: the app icon alone on
+  `#F4F4F2` (on near-black the icon's black bubble vanishes).
+- `mockups/outreach.html` is the user's Claude Design "Outreach redesign
+  with ChurnSpotter" (`project/Outreach.dc.html`), with its runtime and
+  design system in `mockups/outreach/` and logos in `mockups/assets/`.
+  Patches: sample shops/addresses replaced with fictional `.example` ones
+  (the design had real businesses; keep it that way if re-importing),
+  `window.embedReady`, and a phone-only layout (no sidebar, stacked,
+  `zoom: 0.75`) since the design is desktop-only.
+- Each live card has its own iframe (`selectEmbed()`, created in JS inside
+  the embed box), all preloaded, so both open with the zoom.
+
 ## Hosting
 - **Railway**: https://portfolio-xavier-dersy-production.up.railway.app
 - Static site served via `npx serve` (see `package.json`'s `start` script) —

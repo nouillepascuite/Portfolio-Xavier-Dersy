@@ -1,0 +1,41 @@
+:root{
+  --font-display:"Anton","Haettenschweiler","Arial Narrow",sans-serif;
+  --font-sans:"Space Grotesk","Helvetica Neue",Helvetica,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+
+  /* display — wordmark voice: tight, loud, uppercase-friendly */
+  --display-xl:clamp(56px,7vw,104px); /* @kind font */
+  --display-lg:72px;
+  --display-md:52px;
+  --display-sm:38px;
+  --display-tracking:-0.02em;
+  --display-leading:0.92;
+
+  /* headings — sans */
+  --h1:34px;
+  --h2:26px;
+  --h3:20px;
+  --h4:17px;
+  --heading-leading:1.18;
+  --heading-tracking:-0.02em;
+  --heading-weight:700;
+
+  /* body */
+  --body-lg:17px;
+  --body-md:15px;
+  --body-sm:13px;
+  --body-xs:11.5px;
+  --body-leading:1.5;
+  --body-leading-loose:1.62;
+
+  /* label / eyebrow — uppercase, tracked out */
+  --label-size:11px;
+  --label-weight:600;
+  --label-tracking:0.1em;
+
+  /* numerics — mono, tabular */
+  --metric-lg:44px;
+  --metric-md:30px;
+  --metric-sm:20px;
+  --metric-tracking:-0.03em;
+}

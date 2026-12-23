@@ -1,0 +1,96 @@
+:root{
+  /* --- Ink / neutral ramp (the system is black-first) --- */
+  --ink-000:#000000;
+  --ink-050:#0B0B0B;
+  --ink-100:#111111;
+  --ink-200:#181818;
+  --ink-300:#232323;
+  --ink-400:#2E2E2E;
+  --ink-500:#3D3D3D;
+  --ink-600:#5C5C5C;
+  --ink-700:#8A8A8A;
+  --ink-800:#B5B5B5;
+  --ink-900:#D9D9D9;
+  --paper-000:#FFFFFF;
+  --paper-050:#FAFAF9;
+  --paper-100:#F4F4F2;
+  --paper-200:#E9E9E6;
+  --paper-300:#DCDCD8;
+
+  /* --- Mint: the primary accent (from the "Live" pill) --- */
+  --mint-050:#EDFFF0;
+  --mint-100:#DAFEE0;
+  --mint-200:#C6FBCE;
+  --mint-300:#9CF3AB;
+  --mint-400:#5FE578;
+  --mint-500:#26CF48;
+  --mint-600:#1B9D33;
+  --mint-700:#146F25;
+  --mint-800:#0C4517;
+
+  /* --- Amber: mid of the brand gradient --- */
+  --amber-100:#FCEFD4;
+  --amber-300:#F2CF87;
+  --amber-500:#E5B35B;
+  --amber-600:#C08D33;
+  --amber-800:#6E4E13;
+
+  /* --- Magenta / pink: hot end of the brand gradient --- */
+  --pink-100:#FCE1EF;
+  --pink-300:#F3A2CB;
+  --pink-500:#E869A5;
+  --magenta-500:#E358D3;
+  --magenta-600:#B935AB;
+  --magenta-800:#6A1A62;
+  --lilac-200:#CFC9CE;
+
+  /* --- Brand gradient (grainy, corner-to-corner) --- */
+  --gradient-brand:linear-gradient(135deg,var(--amber-500) 0%,var(--pink-500) 48%,var(--magenta-500) 100%);
+  --gradient-brand-soft:linear-gradient(135deg,var(--amber-100) 0%,var(--pink-100) 50%,#F6DDF3 100%);
+  --gradient-risk:linear-gradient(90deg,var(--mint-500) 0%,var(--amber-500) 50%,var(--magenta-500) 100%);
+
+  /* --- Semantic: surfaces --- */
+  --surface-page:var(--paper-050);
+  --surface-card:var(--paper-000);
+  --surface-sunken:var(--paper-100);
+  --surface-inverse:var(--ink-100);
+  --surface-inverse-raised:var(--ink-200);
+  --surface-accent:var(--mint-200);
+
+  /* --- Semantic: text --- */
+  --text-heading:var(--ink-050);
+  --text-body:var(--ink-300);
+  --text-muted:var(--ink-600);
+  --text-subtle:var(--ink-700);
+  --text-on-inverse:var(--paper-000);
+  --text-on-inverse-muted:var(--ink-800);
+  --text-on-accent:var(--ink-050);
+  --text-link:var(--ink-050);
+  --text-link-hover:var(--mint-600);
+
+  /* --- Semantic: borders --- */
+  --border-subtle:var(--paper-200);
+  --border-default:var(--paper-300);
+  --border-strong:var(--ink-050);
+  --border-inverse:var(--ink-400);
+  --focus-ring:var(--mint-400);
+
+  /* --- Semantic: risk levels (product-critical) --- */
+  --risk-low-fg:var(--mint-800);
+  --risk-low-bg:var(--mint-200);
+  --risk-low-dot:var(--mint-500);
+  --risk-medium-fg:var(--amber-800);
+  --risk-medium-bg:var(--amber-100);
+  --risk-medium-dot:var(--amber-500);
+  --risk-high-fg:var(--magenta-800);
+  --risk-high-bg:var(--pink-100);
+  --risk-high-dot:var(--magenta-500);
+
+  /* --- Semantic: status --- */
+  --status-live-bg:var(--mint-200);
+  --status-live-fg:var(--mint-800);
+  --status-paused-bg:var(--paper-200);
+  --status-paused-fg:var(--ink-600);
+  --status-danger-fg:#9E1B3C;
+  --status-danger-bg:#FBE0E7;
+}

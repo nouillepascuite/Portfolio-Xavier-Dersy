@@ -111,6 +111,9 @@
       </header>
     </div>
     <div ref="{{ gridRef }}" id="project-row" style="display: flex; flex-direction: var(--row-flex-direction, row); align-items: center; gap: var(--gap, 20px); overflow-x: var(--row-overflow-x, auto); padding-top: calc(48px * var(--desktop-only, 1)); margin-top: calc(-48px * var(--desktop-only, 1)); padding-bottom: calc(128px * var(--desktop-only, 1)); margin-bottom: calc(-128px * var(--desktop-only, 1)); padding-left: calc(max(0px, calc((100% - 1000px) / 2)) * var(--desktop-only, 1)); pointer-events: var(--row-pointer-events, none);">
+      <div onClick="{{ open }}" data-live-url="mockups/outreach.html" data-live-title="Outreach demo" data-tagline="Cold email, with the homework done." data-tagline-sub="Research a store, draft the email, approve, send." style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
+        <image-slot id="proj-outreach" shape="rect" fit="cover" placeholder="outreach" src="images/Outreach-selection.png"></image-slot>
+      </div>
       <div onClick="{{ open }}" data-image="images/Portfolio%20Showcase-selection.png" data-live-url="mockups/where-am-i-going.html" data-theme="where-am-i-going" data-tagline="Stop digging through emails for confirmations." data-tagline-sub="Your bookings, on one timeline and map." data-demo-cta="mailto:xavier.dersy@dersy.com?subject=Access%20request%3A%20Where%20Am%20I%20Going&body=Hi%20Xavier%2C%0A%0AI%27d%20like%20access%20to%20Where%20Am%20I%20Going.%20My%20Google%20account%20email%20is%3A%20" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
         <image-slot id="proj-1" shape="rect" fit="cover" placeholder="project 01" src="images/Marketing%20Assets-selection.png"></image-slot>
       </div>
@@ -122,12 +125,6 @@
       </div>
       <div onClick="{{ open }}" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
         <image-slot id="proj-4" shape="rect" fit="cover" placeholder="project 04" src="images/Sparkles%20Portrait%20Frame-selection.png"></image-slot>
-      </div>
-      <div onClick="{{ open }}" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
-        <image-slot id="proj-5" shape="rect" fit="cover" placeholder="project 05"></image-slot>
-      </div>
-      <div onClick="{{ open }}" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
-        <image-slot id="proj-6" shape="rect" fit="cover" placeholder="project 06"></image-slot>
       </div>
     </div>
   </div>
@@ -142,9 +139,7 @@
     </div>
     <img ref="{{ frameThumbRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0px; border: none; object-fit: cover; opacity: 0;" />
     <img ref="{{ frameImgRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0px; border: none; object-fit: cover; opacity: 0;" />
-    <div ref="{{ frameEmbedRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; border-radius: 0px; border: none; opacity: 0; visibility: hidden;">
-      <iframe ref="{{ frameIframeRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; transform-origin: 0 0; pointer-events: none;"></iframe>
-    </div>
+    <div ref="{{ frameEmbedRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; border-radius: 0px; border: none; opacity: 0; visibility: hidden;"></div>
     <div ref="{{ frameNoteRef }}" style="position: absolute; top: 0; left: 0; right: 0; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 10px 24px; box-sizing: border-box; font-family: var(--frame-note-font, 'DM Mono', ui-monospace, monospace); font-size: var(--frame-note-size, 11px); letter-spacing: var(--frame-note-tracking, 0.02em); color: var(--frame-note-color, #8a8a8a); text-align: center;">
       <span ref="{{ frameNoteTextRef }}"></span>
     </div>
@@ -193,7 +188,6 @@ class Component extends DCLogic {
     this.frameImgRef = React.createRef();
     this.frameThumbRef = React.createRef();
     this.frameEmbedRef = React.createRef();
-    this.frameIframeRef = React.createRef();
     this.sourceLinkRef = React.createRef();
     this.closeBtnRef = React.createRef();
     this.frameNoteRef = React.createRef();
@@ -205,11 +199,8 @@ class Component extends DCLogic {
     this.scrimRef = React.createRef();
     this.isOpen = false;
     this.openedCard = null;
-    this.iframeCard = null;
-    this.iframeReady = false;
-    this.embedShown = false;
-    this.embedW = 0;
-    this.embedH = 0;
+    this.embeds = new Map(); // live card -> { card, el, ready, w, h }
+    this.embed = null; // the one belonging to the card last laid out
     this.pendingReveal = null;
 
     this.onKey = (e) => { if (e.key === "Escape") this.close(); };
@@ -357,8 +348,8 @@ class Component extends DCLogic {
   // this; since the box's width/height animate linearly with the same
   // easing, interpolating translate/scale linearly keeps it covering.
   embedCoverTransform(w, h) {
-    const s = Math.max(w / this.embedW, h / this.embedH);
-    const x = (w - s * this.embedW) / 2, y = (h - s * this.embedH) / 2;
+    const s = Math.max(w / this.embed.w, h / this.embed.h);
+    const x = (w - s * this.embed.w) / 2, y = (h - s * this.embed.h) / 2;
     return "translate(" + x + "px, " + y + "px) scale(" + s + ")";
   }
 
@@ -387,61 +378,79 @@ class Component extends DCLogic {
     }
     const chromeBottom = this.layoutTagline(card, target, this.layoutNote(card, target));
     const extraTop = Math.max(0, chromeBottom - FRAME_BUFFER);
-    const iframe = this.frameIframeRef.current;
-    if (iframe && card.dataset.liveUrl) {
+    const embed = card.dataset.liveUrl ? this.selectEmbed(card) : null;
+    if (embed) {
       // Inside the embed box's border once it's open.
       const themedBorderW = frame ? getComputedStyle(frame).getPropertyValue("--frame-content-border-width").trim() : "";
       const borderW = themedBorderW ? parseFloat(themedBorderW) : FRAME_CONTENT_BORDER_W;
-      this.embedW = target.w - FRAME_BUFFER * 2 - borderW * 2;
-      this.embedH = target.h - (FRAME_BUFFER + extraTop) - FRAME_BUFFER - borderW * 2;
-      iframe.style.width = this.embedW + "px";
-      iframe.style.height = this.embedH + "px";
+      embed.w = target.w - FRAME_BUFFER * 2 - borderW * 2;
+      embed.h = target.h - (FRAME_BUFFER + extraTop) - FRAME_BUFFER - borderW * 2;
+      embed.el.style.width = embed.w + "px";
+      embed.el.style.height = embed.h + "px";
     }
     return extraTop;
   }
 
+  // One iframe per live card, all stacked in the embed box; only the current
+  // card's is visible. (A single shared one would have to reload on switching
+  // cards, losing the preloaded zoom.) Returns null before the box exists.
+  selectEmbed(card) {
+    const box = this.frameEmbedRef.current;
+    if (!box) return null;
+    let embed = this.embeds.get(card);
+    if (!embed) {
+      const el = document.createElement("iframe");
+      el.title = card.dataset.liveTitle || "Project demo";
+      el.style.cssText = "position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; transform-origin: 0 0; pointer-events: none;";
+      box.appendChild(el);
+      embed = { card: card, el: el, loading: false, ready: false, w: 0, h: 0 };
+      this.embeds.set(card, embed);
+    }
+    this.embeds.forEach((other) => { other.el.style.visibility = other === embed ? "" : "hidden"; });
+    this.embed = embed;
+    return embed;
+  }
+
   // The page stays loaded after the frame closes, so reopening is instant.
   // "Ready" waits for the page's own `embedReady` promise when it has one
-  // (the Where Am I Going mockup resolves it once its map has drawn).
+  // (the mockups resolve it once they've drawn).
   loadIframe(card) {
-    const iframe = this.frameIframeRef.current;
-    if (!iframe || this.iframeCard === card) return;
-    this.iframeCard = card;
-    this.iframeReady = false;
-    iframe.onload = () => {
+    const embed = this.embeds.get(card);
+    if (!embed || embed.loading) return;
+    embed.loading = true;
+    embed.el.onload = () => {
       let pageReady;
-      try { pageReady = iframe.contentWindow.embedReady; } catch (err) {}
+      try { pageReady = embed.el.contentWindow.embedReady; } catch (err) {}
       Promise.resolve(pageReady).then(() => {
-        if (this.iframeCard !== card) return;
-        this.iframeReady = true;
-        if (this.pendingReveal) this.pendingReveal();
+        embed.ready = true;
+        if (this.openedCard === card && this.pendingReveal) this.pendingReveal();
       });
     };
-    iframe.src = card.dataset.liveUrl;
+    embed.el.src = card.dataset.liveUrl;
   }
 
   syncPreloadedIframe() {
-    if (this.isOpen || !this.iframeCard) return;
-    this.prepareFrame(this.iframeCard, this.computeFrameTarget());
+    if (this.isOpen || !this.embeds.size) return;
+    const target = this.computeFrameTarget();
+    this.embeds.forEach((embed) => this.prepareFrame(embed.card, target));
     [this.frameNoteRef.current, this.frameTaglineRef.current].forEach((el) => {
       if (el) el.style.display = "none";
     });
   }
 
-  // Loading the embed while the frame grows (map library, tiles, fonts on
-  // the same main thread) made the open animation drop frames, and the
-  // opening zoom needs it already drawn - so it's loaded in the background
-  // as soon as the page has loaded.
+  // Loading an embed while the frame grows (map library, tiles, fonts on the
+  // same main thread) made the open animation drop frames, and the opening
+  // zoom needs it already drawn - so every live card's page is loaded in the
+  // background as soon as the portfolio has loaded.
   preloadLiveEmbed = () => {
-    if (this.isOpen || this.iframeCard) return;
-    const card = this.gridRef.current && this.gridRef.current.querySelector("[data-live-url]");
-    if (!card) return;
-    // Lay the card's chrome out once so its theme fonts start loading, and
-    // only size the iframe once they're in - the size depends on them.
-    this.prepareFrame(card, this.computeFrameTarget());
+    if (this.isOpen || !this.gridRef.current) return;
+    const cards = Array.from(this.gridRef.current.querySelectorAll("[data-live-url]"));
+    // Lay each card's chrome out once so its theme fonts start loading, and
+    // only size the iframes once they're in - the size depends on them.
+    cards.forEach((card) => this.prepareFrame(card, this.computeFrameTarget()));
     document.fonts.ready.then(() => {
-      if (this.isOpen || this.iframeCard) return;
-      this.loadIframe(card);
+      if (this.isOpen) return;
+      cards.forEach((card) => this.loadIframe(card));
       this.syncPreloadedIframe();
     });
   };
@@ -472,7 +481,6 @@ class Component extends DCLogic {
     const frameImg = this.frameImgRef.current;
     const frameThumb = this.frameThumbRef.current;
     const frameEmbed = this.frameEmbedRef.current;
-    const frameIframe = this.frameIframeRef.current;
     const fadeIns = [this.frameNoteRef.current, this.closeBtnRef.current, this.sourceLinkRef.current];
 
     fadeIns.forEach((el) => {
@@ -482,6 +490,8 @@ class Component extends DCLogic {
     });
     const target = this.computeFrameTarget();
     const extraTop = this.prepareFrame(card, target);
+    const embed = liveUrl ? this.embed : null;
+    const frameIframe = embed && embed.el;
     // The headline row sits behind the content layers, so it can show during
     // the open: the content uncovers it as it moves down, never overlaps.
     const taglineRow = this.frameTaglineRef.current;
@@ -497,7 +507,7 @@ class Component extends DCLogic {
     // Zoom the already-drawn page straight out of the card. If it isn't
     // ready yet, fall back to growing the card's thumbnail and fading the
     // page in once it is.
-    const zoom = !!liveUrl && this.iframeCard === card && this.iframeReady;
+    const zoom = !!embed && embed.ready;
     this.embedShown = zoom;
 
     if (frameThumb) {
@@ -518,7 +528,7 @@ class Component extends DCLogic {
       frameEmbed.style.opacity = zoom ? "1" : "0";
       frameEmbed.style.visibility = zoom ? "visible" : "hidden";
     }
-    if (frameIframe && liveUrl) {
+    if (frameIframe) {
       frameIframe.style.transition = "none";
       frameIframe.style.pointerEvents = "none";
       frameIframe.style.transform = this.embedCoverTransform(r.width, r.height);
@@ -526,10 +536,10 @@ class Component extends DCLogic {
     // Commit the snapped state, so the transitions set below start from it.
     void frame.offsetWidth;
 
-    if (liveUrl && frameEmbed && frameIframe) {
+    if (frameEmbed && frameIframe) {
       let boxDone = false, timedOut = false;
       const reveal = () => {
-        if (!boxDone || !(this.iframeReady || timedOut)) return;
+        if (!boxDone || !(embed.ready || timedOut)) return;
         if (this.openedCard !== card || !this.isOpen) return;
         this.pendingReveal = null;
         frameIframe.style.pointerEvents = "auto";
@@ -574,9 +584,9 @@ class Component extends DCLogic {
         el.style.transition = contentTransition;
         this.bufferContentBox(el, extraTop);
       });
-      if (frameIframe && liveUrl) {
+      if (frameIframe) {
         frameIframe.style.transition = "transform " + OPEN_MS + "ms " + EASE;
-        frameIframe.style.transform = this.embedCoverTransform(this.embedW, this.embedH);
+        frameIframe.style.transform = this.embedCoverTransform(embed.w, embed.h);
       }
 
       // Slightly late: in the first frames the frame is still narrower than
@@ -626,7 +636,7 @@ class Component extends DCLogic {
     const frameImg = this.frameImgRef.current;
     const frameThumb = this.frameThumbRef.current;
     const frameEmbed = this.frameEmbedRef.current;
-    const frameIframe = this.frameIframeRef.current;
+    const frameIframe = card.dataset.liveUrl && this.embed ? this.embed.el : null;
     // With the page showing, it quickly crossfades to the card's own artwork
     // (already fully opaque underneath it), and that's what shrinks back.
     const swapToArtwork = this.embedShown;
@@ -706,7 +716,6 @@ class Component extends DCLogic {
       frameImgRef: this.frameImgRef,
       frameThumbRef: this.frameThumbRef,
       frameEmbedRef: this.frameEmbedRef,
-      frameIframeRef: this.frameIframeRef,
       frameTaglineRef: this.frameTaglineRef,
       frameTaglineTextRef: this.frameTaglineTextRef,
       frameTaglineSubRef: this.frameTaglineSubRef,

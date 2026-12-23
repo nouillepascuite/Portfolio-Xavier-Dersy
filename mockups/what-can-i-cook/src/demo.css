@@ -1,0 +1,30 @@
+/* Only what the portfolio's small frame needs; the app expects a full window. */
+:root { --z: 1; }
+body { zoom: var(--z); height: calc(100dvh / var(--z)); }
+.login { height: calc(100dvh / var(--z)); }
+
+/* Short frame: the ingredient list would shrink to nothing, so the whole
+   sidebar scrolls, with Find recipes always in view. */
+@media (min-width: 641px) and (max-height: 860px) {
+  :root { --z: .85; }
+  .sidebar.desktop-only { overflow-y: auto; scrollbar-width: none; padding-bottom: 0; }
+  .sidebar > * { flex-shrink: 0; }
+  .ingredient-list { flex: none; overflow: visible; }
+  .sidebar-footer { display: contents; }
+  .sidebar .action-buttons { position: sticky; bottom: 0; z-index: 1; padding: var(--size-spacing-1) 0 var(--size-spacing-3); background: var(--color-background-surface); }
+  .sidebar .user-bar { padding-bottom: var(--size-spacing-3); }
+}
+@media (min-width: 641px) and (max-height: 560px) {
+  :root { --z: .75; }
+  .controls { padding-block: var(--size-spacing-2) var(--size-spacing-1); }
+  .filter-card { gap: var(--size-spacing-3); }
+  .sidebar .wc-field__description { display: none; }
+}
+@media (max-width: 640px) {
+  :root { --z: .75; }
+  .mobile-layout, .app { min-height: calc(100dvh / var(--z)); }
+  /* Pinned, it would hide a third of the frame. */
+  .mobile-header { position: static; }
+  .filter-paper .wc-tab { padding: 0; }
+  .filter-paper .wc-tab__inner { padding-inline: var(--size-spacing-half); }
+}

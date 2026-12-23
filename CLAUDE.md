@@ -185,6 +185,21 @@ sample store; the merchant dashboard beside it re-scores them live.
   is showing.
 - "View on Shopify" opens https://apps.shopify.com/churnspotter.
 
+## What Can I Cook card (proj-3): the real app on sample recipes
+Opens `mockups/what-can-i-cook/demo.html` (2026-12). The app itself is
+invite-only and calls Claude for each search.
+- `app.js`, `app.css`, `fonts/` and `licenses/` are **generated** from the
+  public repo `nouillepascuite/what-can-i-cook`; rebuild with
+  `src/build.mjs` (usage at its top). Only the autofocus is patched out.
+- `src/engine.js` replaces the server and `localStorage`, in memory, so each
+  page load starts from the same sample pantry, in light mode. It streams six
+  recipes from `src/recipes.js` (30, written for the demo; no Claude call).
+- `src/demo.css` fits the app to the frame (zoom, scrolling sidebar with
+  Find recipes pinned). `--z` must stay in the height calcs, since `zoom`
+  scales `100dvh` too.
+- "Sign out" shows the real sign-in page; its button goes straight back in.
+- The frame's shadow falls to the left, as in the app's design system.
+
 ## Hosting
 - **Railway**: https://portfolio-xavier-dersy-production.up.railway.app
 - Static site served via `npx serve` (see `package.json`'s `start` script) —
@@ -553,8 +568,7 @@ still flying to/highlighting them from the timeline, since that part of
 `selectBooking()` uses the row's own `data-lat`/`data-lng`, not the map's
 pin set.
 
-proj-3 "What Can I Cook?" is the only card without a `data-live-url`, and
-has a `data-repo`, as does proj-1.
+All five cards have a `data-live-url`. proj-1 and proj-3 have a `data-repo`.
 
 `Portfolio-export.dc.html` has drifted significantly from `index.html`
 (still has the old lightbox code, placeholder name/email, different

@@ -263,7 +263,8 @@ backgrounds of Close/View Source/Request Access, the content box's radius
 and shadow); every chrome inline style reads them as `var(--frame-x,
 <neutral default>)`, so an unthemed card falls back to the original
 DM Mono/grey look unchanged. Close is an X icon (user's request) with `aria-label="Close"`, in a
-32px circle that a theme can outline. Close and View Source wrap their content in a
+32px box. It is deliberately the same neutral grey on every card and
+ignores card themes (user's request). Close and View Source wrap their content in a
 `<span>` so a theme can draw a pill around it without changing the 56px
 button row the note layout measures. The Where Am I Going theme: the
 headline uses the display recipe from the user's Claude Design project for
@@ -274,8 +275,7 @@ line-height 0.92, tracking -0.03em, `text-wrap: balance`; sized
 so the headline stays one line on desktop down to 1024px and the mockup
 keeps most of the height — measured mockup height 672px at 1440×920, 423px
 at 1024×768, 520px on a 390px phone). Sub-line and note in Newsreader
-(19px / 15px mobile, ink at 70%), Hanken Grotesk 700 pill buttons (Close:
-outlined; Request Access: brand-yellow with the `4px 4px 0` ink "sticker"
+(19px / 15px mobile, ink at 70%), Hanken Grotesk 700 pill buttons (Request Access: brand-yellow with the `4px 4px 0` ink "sticker"
 shadow, a bit larger in the headline row: 14px text, `10px 20px` padding
 desktop), and the mockup itself sticker-framed
 (22px radius, 2px ink outline + sticker shadow). Frame background stays

@@ -124,6 +124,31 @@ mentions of "6 cards", proj-1 being first, and a single shared iframe.
 - Each live card has its own iframe (`selectEmbed()`, created in JS inside
   the embed box), all preloaded, so both open with the zoom.
 
+## Brave Hearts card (proj-2): linked aid demo
+Opens `mockups/brave-hearts/demo.html` (replaced the old static Component
+Sheet picture; supersedes "proj-2 has no `data-live-url`" below). Pick one
+of the three aid runs and the map, data and report change together.
+- Copied from the charity's private repo
+  (`nouillepascuite/brave-hearts-for-ukraine-website`), so a new run or a
+  corrected figure there must be brought over by hand. Never edit figures
+  here only.
+  - `styles/`: verbatim. `photos/`: only those used, shrunk to 1300px.
+  - Data panels in `demo.html`: `.dl-panel` markup from `aid.html`, plus
+    `data-hop` (the map stop a row belongs to) and the cost-table link.
+    The nets rows have no `data-hop` on purpose: the report doesn't say
+    which truck went to Kyiv and which to Kherson.
+  - `report-02/03/06.html`: the article only; nav, analytics, newsletter
+    and donate band removed. PDF links go to the live site.
+  - `ukraine-map.html`: evacuation pins removed (aid runs only), web fonts
+    added, phone tweaks, and extra messages: sends `drawn` and `land`,
+    accepts `resume` and `seek`.
+- The file is `demo.html`, not `index.html`: `serve` strips the latter to
+  `/mockups/brave-hearts`, which breaks relative paths.
+- `tellEmbed()` in `index.html` posts `{ portfolioShown }` to the open
+  embed, so the map only plays while the card is open.
+- `data-demo-cta-label` sets the headline button's text (default "Request
+  Access"); http(s) links open in a new tab.
+
 ## Hosting
 - **Railway**: https://portfolio-xavier-dersy-production.up.railway.app
 - Static site served via `npx serve` (see `package.json`'s `start` script) —

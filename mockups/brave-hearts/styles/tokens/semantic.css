@@ -1,0 +1,91 @@
+/* Semantic aliases. Reach for these in product code, not the base ramps. */
+:root{
+  /* Text */
+  --text-primary:var(--ink-900);
+  --text-secondary:var(--ink-500);
+  --text-muted:var(--ink-300);
+  --text-on-accent:var(--ink-900);      /* yellow, wheat, sky: ink sits on all of them */
+  --text-on-brand:var(--paper-50);      /* flag blue is dark: paper sits on it */
+  --text-on-ink:var(--paper-100);
+  --text-link:var(--blue-500);
+  --text-link-hover:var(--blue-700);
+
+  /* Surfaces */
+  --surface-page:var(--paper-100);
+  --surface-page-alt:var(--paper-200);
+  --surface-card:var(--paper-50);
+  --surface-card-raised:var(--white);
+  --surface-inverse:var(--ink-900);
+  --surface-brand:var(--blue-500);
+  --surface-accent:var(--sun-500);
+  --surface-input:var(--white);
+  --surface-hover:var(--paper-200);
+  --surface-selected:var(--sun-300);
+  --surface-disabled:var(--paper-300);
+
+  /* Feature tints — cycle these across cards in a mosaic. Blue and yellow lead. */
+  --tint-1:var(--sun-500);
+  --tint-2:var(--blue-500);
+  --tint-3:var(--sky-300);
+  --tint-4:var(--wheat-300);
+  --tint-5:var(--sun-300);
+
+  /* Status */
+  --status-positive:var(--wheat-700);
+  --status-positive-bg:var(--wheat-100);
+  --status-caution:var(--sun-900);
+  --status-caution-bg:var(--sun-100);
+  --status-critical:var(--poppy-500);
+  --status-critical-bg:var(--poppy-100);
+  --status-info:var(--sky-700);
+  --status-info-bg:var(--sky-100);
+
+  /* Component aliases */
+  --btn-primary-bg:var(--sun-500);
+  --btn-primary-bg-hover:var(--sun-700);
+  --btn-secondary-bg:var(--paper-50);
+  --btn-secondary-bg-hover:var(--paper-200);
+  --btn-inverse-bg:var(--ink-900);
+  --btn-brand-bg:var(--blue-500);
+  --btn-brand-bg-hover:var(--blue-700);
+  --focus-ring:var(--blue-500);
+  --focus-ring-width:3px;
+  --track-bg:var(--paper-300);
+  --chart-grid:var(--ink-100);
+}
+
+/* Ink-ground sections (footers, quote slides, stories, inverse panels).
+   This is the brand's home ground — the logo lives on charcoal. */
+.on-ink{
+  --text-primary:var(--paper-100);
+  --text-secondary:var(--paper-300);
+  --text-link:var(--sun-500);
+  --text-link-hover:var(--sun-300);
+  --border-color:var(--paper-100);
+  --surface-card:var(--ink-700);
+  --surface-page:var(--ink-900);
+  --shadow-xs:2px 2px 0 var(--paper-100);
+  --shadow-sm:3px 3px 0 var(--paper-100);
+  --shadow-md:5px 5px 0 var(--paper-100);
+  --shadow-lg:8px 8px 0 var(--paper-100);
+  --shadow-pressed:1px 1px 0 var(--paper-100);
+}
+
+/* Blue-ground sections */
+.on-brand{
+  --text-primary:var(--paper-50);
+  --text-secondary:var(--blue-100);
+  --text-link:var(--sun-500);
+  --border-color:var(--paper-50);
+  --surface-card:var(--blue-700);
+  --surface-page:var(--blue-500);
+  --shadow-sm:3px 3px 0 var(--paper-50);
+  --shadow-md:5px 5px 0 var(--paper-50);
+}
+
+a{color:var(--text-link);text-decoration-thickness:1.5px;text-underline-offset:2px}
+a:hover{color:var(--text-link-hover)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}

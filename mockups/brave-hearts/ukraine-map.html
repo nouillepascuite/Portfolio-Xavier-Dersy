@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where Brave Hearts works in Ukraine</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="styles/tokens/fonts.css">
+<link rel="stylesheet" href="styles/tokens/colors.css">
+<link rel="stylesheet" href="styles/tokens/typography.css">
+<link rel="stylesheet" href="styles/tokens/shape.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+  :root{--font-serif:"Archivo",system-ui,sans-serif}
+  @media (max-width:300px){.bh-legend,.leaflet-control-zoom{display:none !important}}
+  html,body{margin:0;height:100%;background:var(--paper-200);font-family:var(--font-serif)}
+  #map{position:absolute;inset:0}
+  .leaflet-container{background:var(--paper-200)}
+  .leaflet-tile-pane{filter:grayscale(1) contrast(1.04) brightness(1.03)}
+  .bh-pin{display:block;width:18px;height:18px;border-radius:999px;border:2px solid var(--ink-900);box-shadow:2px 2px 0 var(--ink-900)}
+  /* HQ: bigger yellow pin with a charcoal centre, and a yellow label */
+  .bh-pin.bh-hq{width:24px;height:24px;background:radial-gradient(circle,var(--ink-900) 0 4px,var(--sun-500) 5px)}
+  .bh-label.bh-hq{background:var(--sun-500)}
+  .bh-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-900);background:var(--paper-50);border:1.5px solid var(--ink-900);border-radius:999px;padding:3px 9px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink-900);display:inline-block}
+  .leaflet-popup-content-wrapper{border-radius:14px;border:1.5px solid var(--ink-900);box-shadow:3px 3px 0 var(--ink-900)}
+  .leaflet-popup-content{margin:12px 14px;font-family:var(--font-serif);font-size:14px;line-height:1.45;color:var(--ink-900);max-width:220px}
+  .leaflet-popup-content b{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:4px}
+  .leaflet-control-attribution{font-family:var(--font-mono);font-size:10px}
+  .leaflet-bar a{color:var(--ink-900)}
+  .bh-legend{position:absolute;left:12px;bottom:22px;z-index:500;display:flex;flex-direction:column;gap:6px;background:var(--paper-50);border:1.5px solid var(--ink-900);border-radius:14px;box-shadow:3px 3px 0 var(--ink-900);padding:12px 14px;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-900)}
+  .bh-legend span{display:flex;align-items:center;gap:8px}
+  .bh-legend i{width:10px;height:10px;border-radius:999px;border:1.5px solid var(--ink-900);display:block}
+  /* Label fallbacks, chosen by placeLabels() below: up-right of the pin (bottom-left corner
+     tucked under the circle), then left of the pin, or hidden when every spot would cover
+     another pin or label. Hidden labels' pins stay visible and tappable. */
+  .bh-label.bh-up{transform:translate(-10px,calc(-100% + 4px))}
+  .bh-label.bh-left{transform:translateX(calc(-100% - 24px))}
+  .bh-label.bh-hidden{visibility:hidden}
+  /* ——— Delivery hops (see `runs` in the script) ———
+     Arcs sit in their own pane under the pins, callouts in one over them. */
+  .bh-hops,.bh-calls{position:absolute;left:0;top:0;overflow:visible}
+  .bh-run{transition:opacity .3s}
+  .bh-run.is-out{opacity:0}
+  .bh-hop-case{fill:none;stroke:var(--ink-900);stroke-width:6;stroke-linecap:round}
+  .bh-hop-line{fill:none;stroke:var(--sun-500);stroke-width:3;stroke-linecap:round}
+  .bh-hop-tail{fill:none;stroke:var(--paper-50);stroke-width:3;stroke-linecap:round}
+  .bh-comet{fill:var(--sun-500);stroke:var(--ink-900);stroke-width:2}
+  .bh-comet-glow{fill:var(--sun-500);opacity:.4}
+  .bh-ripple{fill:rgba(247,186,7,.25);stroke:var(--ink-900);stroke-width:2}
+  .bh-ripple.is-missed{fill:none;stroke-dasharray:4 4}
+  /* Stops that received something get a yellow ring; .is-pop bounces the pin as the comet lands. */
+  .bh-pin{position:relative}
+  .bh-pin.is-hit{outline:3px solid var(--sun-500);outline-offset:1px}
+  .bh-pin.is-pop{animation:bh-pop .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes bh-pop{40%{transform:scale(1.45)}}
+  /* Callouts: what each stop received, from the mission reports. Departures are ink; a stop where
+     nothing could be handed over has a dashed border. placeCallouts() picks the side (.at-*). */
+  .bh-call{position:absolute;width:max-content;max-width:200px;padding:8px 11px 9px;background:var(--paper-50);color:var(--ink-900);border:1.5px solid var(--ink-900);border-radius:10px;box-shadow:3px 3px 0 var(--ink-900);opacity:0;scale:.9;transition:opacity .25s ease-out,scale .35s cubic-bezier(.34,1.56,.64,1)}
+  .bh-call.is-on{opacity:1;scale:1}
+  .bh-call b{display:block;margin-bottom:2px;font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+  .bh-call span{display:block;font-family:var(--font-serif);font-size:13px;line-height:1.35}
+  .bh-call.is-depart{background:var(--ink-900);color:var(--paper-50);box-shadow:3px 3px 0 var(--sun-500)}
+  .bh-call.is-missed{border-style:dashed;box-shadow:none}
+  .bh-call.at-e{transform:translate(16px,-50%)}
+  .bh-call.at-w{transform:translate(calc(-100% - 16px),-50%)}
+  .bh-call.at-n{transform:translate(-50%,calc(-100% - 16px))}
+  .bh-call.at-s{transform:translate(-50%,16px)}
+  .bh-call.at-ne{transform:translate(-16px,calc(-100% - 16px))}
+  .bh-call.at-nw{transform:translate(calc(-100% + 16px),calc(-100% - 16px))}
+  .bh-call.at-se{transform:translate(-16px,16px)}
+  .bh-call.at-sw{transform:translate(calc(-100% + 16px),16px)}
+  @media (max-width:420px){.bh-call{max-width:168px;padding:6px 9px 7px}.bh-call span{font-size:12px}}
+  @media (max-width:300px){.bh-call{max-width:136px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="bh-legend">
+  <span><i style="background:#F7BA07"></i>HQ</span>
+  <span><i style="background:#0243A8"></i>Humanitarian aid</span>
+</div>
+<script>
+  var sites = [
+    { c: [49.8397, 24.0297], t: 'Lviv · HQ', n: 'Lviv', k: 'Headquarters', b: 'Our base in Ukraine. Aid is collected here and routed onward with local partners.', color: '#F7BA07', hq: true },
+    { c: [50.7472, 25.3254], t: 'Lutsk', k: 'Humanitarian aid', b: 'Recovery equipment and medical supplies for a veteran’s family, in July.', color: '#0243A8', minor: true },
+    { c: [48.5079, 32.2623], t: 'Kropyvnytskyi', k: 'Humanitarian aid', b: 'Coats, children’s clothes and toys for a centre for displaced people, in November.', color: '#0243A8', minor: true },
+    { c: [48.4647, 35.0462], t: 'Dnipro', k: 'Humanitarian aid', b: 'Medical supplies for a hospital in July, and winter coats for the station’s transit centre in November.', color: '#0243A8', minor: true },
+    { c: [48.8892, 36.3169], t: 'Lozova', k: 'Humanitarian aid', b: 'Medical supplies for front-line units in July, and 14 bags of bedding for the Social Administration in November.', color: '#0243A8', minor: true },
+    { c: [50.4501, 30.5234], t: 'Kyiv', k: 'Humanitarian aid', b: 'Anti-drone fishing nets delivered with our partners.', color: '#0243A8' },
+    { c: [46.6354, 32.6169], t: 'Kherson', k: 'Humanitarian aid', b: 'Anti-drone fishing nets delivered with our partners.', color: '#0243A8' },
+  ];
+
+  var map = L.map('map', { zoomSnap: 0.25, scrollWheelZoom: false, zoomControl: true, worldCopyJump: false });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 18
+  }).on('load', function () { window.parent.postMessage({ bhMap: 'drawn' }, '/'); }).addTo(map);
+  // Place labels get their own layer under the delivery hops' arcs (see makePane below), so a
+  // route always shows; the pins (markers) stay on top of both.
+  map.createPane('labels').style.zIndex = 420;
+
+  var pins = [], labels = [];
+  sites.forEach(function (s) {
+    var pin = L.marker(s.c, { icon: L.divIcon({ className: '', html: '<span class="bh-pin' + (s.hq ? ' bh-hq' : '') + '" style="background-color:' + s.color + '"></span>', iconSize: s.hq ? [24, 24] : [18, 18], iconAnchor: s.hq ? [12, 12] : [9, 9] }) })
+      .addTo(map).bindPopup('<b>' + (s.n || s.t) + ' · ' + s.k + '</b>' + (s.b || ''));
+    // Labels sit below pins (in their own pane) so a crowded label can never hide a pin.
+    var label = L.marker(s.c, { pane: 'labels', interactive: false, icon: L.divIcon({ className: '', html: '<span class="bh-label' + (s.hq ? ' bh-hq' : '') + '">' + s.t + '</span>', iconSize: [0, 0], iconAnchor: [-14, 8] }) }).addTo(map);
+    // Markers only get their HTML once the map has a view, so elements are looked up in placeLabels().
+    pins.push(pin);
+    labels.push({ marker: label, pin: pins.length - 1, rank: s.hq ? 0 : s.minor ? 2 : 1 });
+  });
+
+  // Places each label to the right of its pin, or up-right / left if that would collide, or hides it.
+  // Works on real on-screen positions, so it adapts to any map size and zoom level.
+  // Labels claim space in priority order: HQ, then the main cities, then the `minor` towns.
+  var byRank = labels.slice().sort(function (a, b) { return a.rank - b.rank; });
+  // Box-vs-box test with a 2px gap; pins are tested as circles so a label may pass a pin's empty corner.
+  function overlaps(a, t) {
+    var b = t.box;
+    if (!t.round) return a.left < b.right + 2 && a.right + 2 > b.left && a.top < b.bottom + 2 && a.bottom + 2 > b.top;
+    var cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2, r = (b.right - b.left) / 2 + 2;
+    var dx = cx - Math.max(a.left, Math.min(cx, a.right)), dy = cy - Math.max(a.top, Math.min(cy, a.bottom));
+    return dx * dx + dy * dy < r * r;
+  }
+  function placeLabels() {
+    var box = map.getContainer().getBoundingClientRect();
+    var taken = pins.map(function (p) { return { box: p.getElement().firstChild.getBoundingClientRect(), round: true }; });
+    taken.push({ box: document.querySelector('.bh-legend').getBoundingClientRect() });
+    function fits(l) {
+      var r = l.marker.getElement().firstChild.getBoundingClientRect();
+      if (r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom) return false;
+      return taken.every(function (t, i) { return i === l.pin || !overlaps(r, t); });
+    }
+    byRank.forEach(function (l) {
+      var el = l.marker.getElement().firstChild;
+      el.classList.remove('bh-up', 'bh-left', 'bh-hidden');
+      if (l.rank > 0 && !fits(l)) {
+        var spot = ['bh-up', 'bh-left'].filter(function (c) {
+          el.classList.add(c);
+          var ok = fits(l);
+          el.classList.remove(c);
+          return ok;
+        })[0];
+        if (!spot) { el.classList.add('bh-hidden'); return; }
+        el.classList.add(spot);
+      }
+      taken.push({ box: el.getBoundingClientRect() });
+    });
+  }
+  var bounds = L.latLngBounds(sites.map(function (s) { return s.c; }));
+  // Phones get tight padding so the pins aren't squeezed into the middle of a small map,
+  // with extra room on the right for a label or two and at the bottom for the legend.
+  if (map.getSize().x < 300) map.fitBounds(bounds, { paddingTopLeft: [24, 90], paddingBottomRight: [24, 50] });
+  else if (map.getSize().x < 500) map.fitBounds(bounds, { paddingTopLeft: [24, 24], paddingBottomRight: [56, 96] });
+  else map.fitBounds(bounds.pad(0.35));
+  // Hooked up after the first fit: that fit fires zoomend before the markers have their HTML.
+  map.on('zoomend resize', placeLabels);
+  placeLabels();
+  // Label widths change once the DM Mono web font arrives, so place them again then.
+  if (document.fonts) document.fonts.ready.then(placeLabels);
+
+  // ——— Delivery hops ———
+  // Each aid run plays as a string of hops, taken from its mission report: a yellow comet (the
+  // van, or a partner's truck) arcs from stop to stop, each landing ripples, and a callout says
+  // what was handed over. The timeline chips under the map on the homepage (index.html,
+  // .map-runs) pick the run and play or pause it, by postMessage (site.js). On its own the map
+  // stays still.
+  //
+  // One entry per run, oldest first, in the same order as the chips. `from` is where the run
+  // sets off: a pin's name, or a place in `origins`, off the map, whose hops come in at the
+  // frame's edge. Each hop leaves from the previous hop's stop unless it names a `from`;
+  // `together` starts it alongside the hop before (two trucks at once). `kind: 'missed'` marks a
+  // stop where nothing could be handed over and `'stop'` one that wasn't a delivery (no yellow
+  // ring for either). `bow: -1` curves a hop downwards so it doesn't retrace an earlier one.
+  var origins = { Berlin: [52.52, 13.40], Scotland: [56.0, -3.8] };
+  var runs = [
+    { // Jul 2026 · Mission 02 · medical supplies
+      from: 'Berlin', when: '6 Jul', what: 'Set off with ~40 boxes of medical supplies and 4 of animal food',
+      hops: [
+        { to: 'Lutsk', when: '7 Jul', what: 'Recovery equipment for a veteran’s family' },
+        { to: 'Lozova', when: '9 Jul', what: '~30 boxes of medical supplies for front-line units' },
+        { to: 'Dnipro', when: '14 Jul', what: 'The doctor was called to an emergency, so no handover', kind: 'missed' },
+        { to: 'Lviv', when: '15 Jul', what: 'Posted the hospital’s ~10 boxes with Nova Poshta', kind: 'stop' },
+        { to: 'Dnipro', when: 'By post', what: 'Received safely at the hospital', bow: -1 }
+      ] },
+    { // Aug 2026 · Mission 03 · fishing nets, in two partner trucks
+      from: 'Scotland', when: '3 Aug', what: '19.5 t of donated fishing nets, loaded into two trucks',
+      hops: [
+        { to: 'Kyiv', when: '10 Aug', what: 'One truck of nets, handed to trusted contacts' },
+        { to: 'Kherson', from: 'Scotland', together: true, when: '10 Aug', what: 'The other truck, for protective netting' }
+      ] },
+    { // Nov 2026 · Mission 06 · winter run 1, in delivery order
+      from: 'Lviv', when: '29 Oct', what: 'Set off with 653 donated winter items',
+      hops: [
+        { to: 'Lozova', when: '2 Nov', what: '14 bags of bedding for the Social Administration, plus 1 medical box' },
+        { to: 'Dnipro', when: '5 Nov', what: '10 bags and boxes of winter clothing for the station’s transit centre' },
+        { to: 'Kropyvnytskyi', when: '5 Nov', what: '11 bags and boxes of coats, children’s clothes and toys' }
+      ] }
+  ];
+
+  // Timing (ms): a pause on the departure, then each hop's flight and a pause to read its
+  // callout; a short hold at the end. Each callout stays up until the next landing.
+  var T = { start: 1400, flight: 1100, dwell: 1600, hold: 900 };
+  runs.forEach(function (run) {
+    var t = T.start, prev = null;
+    run.hops.forEach(function (h) {
+      if (h.together && prev) t = prev.start;
+      h.start = t;
+      h.land = t + T.flight;
+      t = h.land + T.dwell;
+      prev = h;
+    });
+    run.length = t + T.hold;
+    run.hops.forEach(function (h) {
+      var next = run.hops.filter(function (o) { return o.land > h.land; })[0];
+      h.until = next ? next.land : run.length;
+    });
+  });
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var embedded = window.parent !== window;
+  function makePane(name, z) {
+    var el = map.createPane(name);
+    el.style.zIndex = z;
+    el.style.pointerEvents = 'none';
+    return el;
+  }
+  function make(tag, cls, parent) {
+    var el = tag === 'div' ? document.createElement('div') : document.createElementNS(NS, tag);
+    el.setAttribute('class', cls);
+    parent.appendChild(el);
+    return el;
+  }
+  // Arcs go in a pane under the pins (markers are 600), callouts in one over them (popups are 700).
+  var svg = make('svg', 'bh-hops', makePane('hops', 450));
+  var calls = make('div', 'bh-calls', makePane('calls', 650));
+
+  function siteIndex(name) {
+    for (var i = 0; i < sites.length; i++) if ((sites[i].n || sites[i].t) === name) return i;
+    return -1;
+  }
+  // Where the segment a→b (container pixels) first enters the map frame, or null if it never
+  // crosses it. Liang–Barsky clipping against the frame.
+  function frameEntry(a, b) {
+    var size = map.getSize(), dx = b.x - a.x, dy = b.y - a.y, t0 = 0, t1 = 1;
+    var p = [-dx, dx, -dy, dy], q = [a.x, size.x - a.x, a.y, size.y - a.y];
+    for (var i = 0; i < 4; i++) {
+      if (p[i] === 0) { if (q[i] < 0) return null; continue; }
+      var r = q[i] / p[i];
+      if (p[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; }
+      else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+    return L.point(a.x + t0 * dx, a.y + t0 * dy);
+  }
+  function at(name) {
+    var s = siteIndex(name);
+    return map.latLngToContainerPoint(s > -1 ? sites[s].c : origins[name]);
+  }
+  // Path data for a curve from a to b that bows up the screen (down with bow -1). If its peak
+  // would leave the frame it bows the other way, then flatter. Hops coming in from the frame's
+  // edge (`fromEdge`) only curve gently, so they read as arriving rather than looping round.
+  function arc(a, b, bow, fromEdge) {
+    var size = map.getSize(), dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = dy / d, ny = -dx / d;
+    if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; } // the perpendicular pointing up
+    if (bow < 0) { nx = -nx; ny = -ny; }
+    var h = Math.min(Math.max(d * 0.28, 14), 90), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    var k = (fromEdge ? [0.4, -0.4, 0.2, -0.2, 0] : [1, -1, 0.5, -0.5, 0.2, 0]).filter(function (f) {
+      var px = mx + nx * h * f, py = my + ny * h * f; // the curve's peak
+      return f === 0 || (px > 8 && px < size.x - 8 && py > 8 && py < size.y - 8);
+    })[0];
+    // A quadratic curve peaks halfway to its control point, so the control sits at twice the height.
+    return 'M' + a.x + ' ' + a.y + ' Q' + (mx + nx * h * k * 2) + ' ' + (my + ny * h * k * 2) + ' ' + b.x + ' ' + b.y;
+  }
+
+  var cur = 0, elapsed = 0, scene = null;
+  var playing = !reduceMotion, loop = true, visible = false, raf = 0, lastNow = 0;
+
+  // Builds run i's arcs and callouts for the current view. They're in container pixels, so this
+  // runs again whenever the map moves. With `fade` the previous run fades out rather than vanishing.
+  function build(i, fade) {
+    var run = runs[i], size = map.getSize(), corner = map.containerPointToLayerPoint([0, 0]);
+    if (scene) {
+      var old = scene;
+      if (fade) {
+        old.g.classList.add('is-out');
+        old.div.classList.add('is-out');
+        setTimeout(function () { old.g.remove(); old.div.remove(); }, 320);
+      } else { old.g.remove(); old.div.remove(); }
+    }
+    L.DomUtil.setPosition(svg, corner);
+    L.DomUtil.setPosition(calls, corner);
+    svg.setAttribute('width', size.x);
+    svg.setAttribute('height', size.y);
+    svg.style.visibility = calls.style.visibility = '';
+    scene = { g: make('g', 'bh-run', svg), div: make('div', 'bh-run', calls), hops: [], callouts: [] };
+
+    // The departure callout: on the starting pin, or where the first hop comes in from off the
+    // map, free to slide in along that hop if the edge is crowded.
+    var first = at(run.hops[0].to), departAt = at(run.from), slide = null;
+    if (siteIndex(run.from) < 0) {
+      departAt = frameEntry(departAt, first) || first;
+      slide = first.subtract(departAt);
+      slide = slide.divideBy(Math.sqrt(slide.x * slide.x + slide.y * slide.y) || 1);
+    }
+    callout(departAt, run.when + ' · ' + run.from, run.what, 'depart', 250, run.hops[0].land, slide);
+
+    var last = run.from;
+    run.hops.forEach(function (h) {
+      var fromName = h.from || last, a = at(fromName), b = at(h.to), fromEdge = siteIndex(fromName) < 0;
+      last = h.to;
+      if (fromEdge) a = frameEntry(a, b) || b; // from off the map: come in at the edge
+      var g = make('g', 'bh-hop', scene.g), d = arc(a, b, h.bow, fromEdge);
+      var paths = ['bh-hop-case', 'bh-hop-line', 'bh-hop-tail', 'bh-hop-tail', 'bh-hop-tail'].map(function (cls) {
+        var el = make('path', cls, g);
+        el.setAttribute('d', d);
+        return el;
+      });
+      var glow = make('circle', 'bh-comet-glow', g), head = make('circle', 'bh-comet', g);
+      glow.setAttribute('r', 11);
+      head.setAttribute('r', 5);
+      var rings = [0, 1].map(function () {
+        var el = make('circle', 'bh-ripple' + (h.kind === 'missed' ? ' is-missed' : ''), g);
+        el.setAttribute('cx', b.x);
+        el.setAttribute('cy', b.y);
+        return el;
+      });
+      scene.hops.push({ h: h, g: g, trail: paths.slice(0, 2), line: paths[1], tails: paths.slice(2), glow: glow, head: head, rings: rings, len: paths[1].getTotalLength(), pin: siteIndex(h.to) });
+      callout(b, h.when + ' · ' + h.to, h.what, h.kind, h.land, h.until);
+    });
+    placeCallouts();
+  }
+  // `slide` (a unit vector) lets placeCallouts() move the callout along a line if it must.
+  function callout(pt, title, text, kind, from, until, slide) {
+    var el = make('div', 'bh-call' + (kind ? ' is-' + kind : ''), scene.div);
+    el.innerHTML = '<b></b><span></span>'; // the words go in as text, never as HTML
+    el.firstChild.textContent = title;
+    el.lastChild.textContent = text;
+    scene.callouts.push({ el: el, pt: pt, slide: slide, from: from, until: until });
+  }
+  // Puts each callout on the side of its point that keeps it inside the frame and off the pins,
+  // the legend, the map controls and the callouts placed before it; if no side is clear, the
+  // least-bad one. Covering the legend or controls costs most, as they'd sit on top of it.
+  // A callout with `slide` also tries points further along its line.
+  function placeCallouts() {
+    var box = map.getContainer().getBoundingClientRect(), sides = ['at-e', 'at-w', 'at-n', 'at-s', 'at-ne', 'at-nw', 'at-se', 'at-sw'];
+    var avoid = pins.map(function (p) { return { r: p.getElement().firstChild.getBoundingClientRect(), cost: 30 }; });
+    document.querySelectorAll('.bh-legend, .leaflet-control').forEach(function (c) { avoid.push({ r: c.getBoundingClientRect(), cost: 120 }); });
+    scene.callouts.forEach(function (c) {
+      var best = null, bestCost = Infinity;
+      (c.slide ? [0, 40, 80, 120, 160, 200] : [0]).forEach(function (step) {
+        var pt = c.slide ? c.pt.add(c.slide.multiplyBy(step)) : c.pt;
+        c.el.style.left = pt.x + 'px';
+        c.el.style.top = pt.y + 'px';
+        sides.forEach(function (side) {
+          c.el.classList.remove.apply(c.el.classList, sides);
+          c.el.classList.add(side);
+          var r = c.el.getBoundingClientRect();
+          var cost = step / 10 + 10 * (Math.max(0, box.left - r.left) + Math.max(0, r.right - box.right) + Math.max(0, box.top - r.top) + Math.max(0, r.bottom - box.bottom));
+          avoid.forEach(function (o) { if (r.left < o.r.right && r.right > o.r.left && r.top < o.r.bottom && r.bottom > o.r.top) cost += o.cost; });
+          if (cost < bestCost) { bestCost = cost; best = { pt: pt, side: side }; }
+        });
+      });
+      c.el.style.left = best.pt.x + 'px';
+      c.el.style.top = best.pt.y + 'px';
+      c.el.classList.remove.apply(c.el.classList, sides);
+      c.el.classList.add(best.side);
+      avoid.push({ r: c.el.getBoundingClientRect(), cost: 30 });
+    });
+  }
+
+  function ease(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  var GLINT = [[26, 0.95], [52, 0.55], [84, 0.25]]; // the comet's bright tail, in three fading pieces: length (px), opacity
+  // Draws the scene at time `elapsed`. `prev` is the time of the frame before, so a pin only
+  // bounces when its landing falls between the two (not when the map is just redrawn).
+  function render(prev) {
+    var t = elapsed, ringed = {}, end = runs[cur].length;
+    scene.hops.forEach(function (o, n) {
+      if (prev >= 0 && prev < o.h.land && t >= o.h.land) window.parent.postMessage({ bhMap: 'land', run: cur, hop: n }, '/');
+      var h = o.h, p = Math.min(1, Math.max(0, (t - h.start) / T.flight));
+      if (reduceMotion) p = t >= h.land ? 1 : 0;
+      var s = o.len * ease(p), flying = p > 0 && p < 1;
+      o.g.style.visibility = p > 0 ? '' : 'hidden';
+      o.trail.forEach(function (el) {
+        el.style.strokeDasharray = o.len + ' ' + o.len;
+        el.style.strokeDashoffset = o.len - s;
+      });
+      o.tails.forEach(function (el, k) {
+        var s0 = Math.max(0, s - GLINT[k][0]);
+        el.style.strokeDasharray = (s - s0) + ' ' + (o.len + 100);
+        el.style.strokeDashoffset = -s0;
+        el.style.opacity = flying ? GLINT[k][1] : 0;
+      });
+      if (flying) {
+        var pt = o.line.getPointAtLength(s);
+        [o.head, o.glow].forEach(function (el) { el.setAttribute('cx', pt.x); el.setAttribute('cy', pt.y); });
+      }
+      o.head.style.display = o.glow.style.display = flying ? '' : 'none';
+      o.rings.forEach(function (el, k) {
+        var r = (t - h.land - k * 220) / 900, on = !reduceMotion && r >= 0 && r < 1;
+        el.style.opacity = on ? 1 - r : 0;
+        el.setAttribute('r', on ? 8 + 30 * (1 - (1 - r) * (1 - r)) : 0);
+      });
+      if (o.pin > -1 && !h.kind && t >= h.land) {
+        ringed[o.pin] = true;
+        if (prev < h.land && !reduceMotion) {
+          var el = pins[o.pin].getElement().firstChild;
+          el.classList.remove('is-pop');
+          void el.offsetWidth; // reflow, so the bounce plays again
+          el.classList.add('is-pop');
+        }
+      }
+    });
+    pins.forEach(function (p, k) { p.getElement().firstChild.classList.toggle('is-hit', !!ringed[k]); });
+    scene.callouts.forEach(function (c) {
+      c.el.classList.toggle('is-on', t >= c.from && (t < c.until || c.until === end));
+    });
+  }
+
+  // ——— The clock ———
+  // It runs while the homepage says the map is on screen and nobody has paused it. After the
+  // last hop it moves on to the next run, unless a chip was tapped (then it holds on that run).
+  // Every change is reported back so the chips' progress bars stay in step.
+  function advancing() { return playing && visible && (loop || elapsed < runs[cur].length); }
+  function post() {
+    if (embedded) window.parent.postMessage({ bhMap: 'state', run: cur, elapsed: elapsed, length: runs[cur].length, moving: advancing(), on: playing && loop }, '/');
+  }
+  function show(i) {
+    cur = i;
+    elapsed = 0;
+    build(i, true);
+    render(-1);
+    post();
+  }
+  function frame(now) {
+    raf = 0;
+    if (!advancing()) return;
+    var prev = elapsed;
+    elapsed += lastNow ? Math.min(now - lastNow, 100) : 16; // a long gap (background tab) counts as one frame
+    lastNow = now;
+    if (elapsed >= runs[cur].length) {
+      if (loop) show((cur + 1) % runs.length);
+      else { elapsed = runs[cur].length; render(prev); post(); return; }
+    } else render(prev);
+    raf = requestAnimationFrame(frame);
+  }
+  function kick() {
+    if (raf || !advancing()) return;
+    lastNow = 0;
+    raf = requestAnimationFrame(frame);
+  }
+  function hello() {
+    window.parent.postMessage({ bhMap: 'ready' }, '/');
+    post();
+  }
+
+  if (embedded) {
+    show(0);
+    // Reduced motion: nothing plays by itself; each run shows complete, without moving parts.
+    if (reduceMotion) { elapsed = runs[0].length; render(elapsed); }
+    // Panning or zooming moves everything in container pixels, so rebuild for the new view.
+    map.on('zoomstart', function () { svg.style.visibility = calls.style.visibility = 'hidden'; });
+    map.on('moveend resize', function () { build(cur, false); render(elapsed); });
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (e.source !== window.parent || e.origin !== location.origin || !d) return;
+      if (d.bhMap === 'ping') hello();
+      if (d.bhMap === 'go' && runs[d.run]) { // a chip: play that run once, then hold
+        loop = false;
+        playing = true;
+        show(d.run);
+        if (reduceMotion) { elapsed = runs[cur].length; render(elapsed); }
+        post();
+        kick();
+      }
+      if (d.bhMap === 'resume') { // portfolio demo: pause or carry on within this run
+        playing = !!d.on;
+        post();
+        kick();
+      }
+      if (d.bhMap === 'seek' && runs[cur].hops[d.hop]) { // portfolio demo: jump to a stop and hold
+        playing = false;
+        elapsed = runs[cur].hops[d.hop].land;
+        render(elapsed);
+        post();
+      }
+      if (d.bhMap === 'play') {
+        playing = !!d.on;
+        if (playing) {
+          loop = true;
+          if (elapsed >= runs[cur].length) show((cur + 1) % runs.length);
+        }
+        post();
+        kick();
+      }
+      if (d.bhMap === 'visible') {
+        visible = !!d.on;
+        post();
+        kick();
+      }
+    });
+    hello();
+  }
+</script>
+</body>
+</html>

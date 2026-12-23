@@ -1,0 +1,6 @@
+/* Brave Hearts for Ukraine — webfonts.
+   Anton, DM Mono and Archivo are stock Google Fonts (the logo wordmark itself
+   is custom stencil-cut lettering; Anton is the closest match for display type).
+   Loaded via a single <link rel="stylesheet"> in each page's <head> (combined
+   with Archivo, with preconnect hints) rather than @import here, so the
+   request isn't nested behind this file's own load — see head of any .html page. */

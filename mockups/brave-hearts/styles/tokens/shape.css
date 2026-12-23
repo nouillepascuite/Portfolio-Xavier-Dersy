@@ -1,0 +1,38 @@
+:root{
+  /* Corner radii — generous on UI surfaces; the brand's hard angles live in the
+     shard motif and the skew, not in the corners. */
+  --radius-xs:6px;
+  --radius-sm:10px;
+  --radius-md:14px;
+  --radius-lg:20px;
+  --radius-xl:28px;
+  --radius-2xl:36px;
+  --radius-pill:999px;
+
+  /* Borders — the brand outlines everything in ink */
+  --border-hair:1px;
+  --border-base:1.5px;
+  --border-thick:2px;
+  --border-color:var(--ink-900);
+  --border-soft:var(--ink-100);
+  --border:var(--border-base) solid var(--border-color);
+
+  /* Shadows are HARD offsets in ink, never soft blurs */
+  --shadow-xs:2px 2px 0 var(--ink-900);
+  --shadow-sm:3px 3px 0 var(--ink-900);
+  --shadow-md:5px 5px 0 var(--ink-900);
+  --shadow-lg:8px 8px 0 var(--ink-900);
+  --shadow-pressed:1px 1px 0 var(--ink-900);
+  /* One permitted soft shadow: floating sheets over content */
+  --shadow-sheet:0 18px 40px -12px rgba(44,44,44,.32);
+
+  --overlay-scrim:rgba(44,44,44,.62);
+  --blur-sheet:saturate(120%) blur(6px);
+
+  /* ——— Shard motif: the logo's geometry, made reusable ——— */
+  --angle-brand:-9deg;
+  --skew-brand:skewX(-9deg);
+  --shard-clip-left:polygon(0 0,100% 0,100% 100%,0 78%);
+  --shard-clip-right:polygon(0 0,100% 0,100% 78%,0 100%);
+  --shard-band-h:14px;
+}

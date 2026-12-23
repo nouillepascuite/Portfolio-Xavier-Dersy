@@ -251,6 +251,15 @@ mid-animation, so it fades in (`CHROME_FADE_MS`) only after the content
 lands, and vanishes instantly on close. A fade-out was tried first and
 measured overlapping the shrinking content at up to 50% opacity on mobile,
 because the content moves into that space from the very first frame.
+**Exception — the headline row (headline, sub-line, Request Access) is
+visible during the open** (user's request): it comes *before* the content
+layers in the DOM, so it paints behind them and the content uncovers it
+as its top moves down. It fades in 150ms into the open (250ms fade):
+any earlier and the headline, wider than the still-small frame, pokes out
+beside the content. Request Access fades in later (450ms),
+once the frame has nearly reached its final width, or it shows cut off at
+the right edge. Keep it first in the DOM; it
+still vanishes instantly on close.
 
 **A card can theme its opened frame** via `data-theme` (proj-1:
 `where-am-i-going` — the user asked for the app's own design system, from

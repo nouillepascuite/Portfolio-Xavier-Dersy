@@ -126,6 +126,13 @@
   </div>
   <div ref="{{ scrimRef }}" onClick="{{ close }}" style="position: fixed; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 900ms cubic-bezier(0.29, 0.88, 0.29, 1);"></div>
   <div ref="{{ frameRef }}" style="position: fixed; overflow: hidden; background: #ffffff; border-radius: 0px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16); opacity: 0; pointer-events: none; z-index: 50;">
+    <div ref="{{ frameTaglineRef }}" style="position: absolute; top: 0; left: 0; display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 32px; padding-bottom: 16px; box-sizing: border-box; opacity: 0;">
+      <div style="flex: 1 1 320px; min-width: 0;">
+        <div ref="{{ frameTaglineTextRef }}" style="font-family: var(--frame-tagline-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-tagline-weight, 400); font-size: var(--frame-tagline-size, 20px); line-height: var(--frame-tagline-line-height, 1.3); letter-spacing: var(--frame-tagline-tracking, -0.01em); text-transform: var(--frame-tagline-transform, none); text-wrap: balance; color: var(--frame-tagline-color, #111111);"></div>
+        <div ref="{{ frameTaglineSubRef }}" style="display: none; margin-top: 8px; font-family: var(--frame-tagline-sub-font, 'DM Mono', ui-monospace, monospace); font-size: var(--frame-tagline-sub-size, 13px); line-height: 1.4; text-wrap: pretty; color: var(--frame-tagline-sub-color, #8a8a8a);"></div>
+      </div>
+      <a ref="{{ frameCtaRef }}" style="display: none; flex: 0 0 auto; padding: var(--frame-cta-padding, 6px 14px); border: var(--frame-cta-border, 1px solid #111111); border-radius: 999px; background: var(--frame-cta-bg, transparent); box-shadow: var(--frame-cta-shadow, none); color: var(--frame-cta-color, #111111); font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); text-transform: var(--frame-btn-transform, uppercase); letter-spacing: var(--frame-btn-tracking, 0.08em); font-size: var(--frame-cta-size, var(--frame-btn-size, 10px)); text-decoration: none; white-space: nowrap;" style-hover="background: var(--frame-cta-hover-bg, #111111); color: var(--frame-cta-hover-color, #ffffff);"></a>
+    </div>
     <img ref="{{ frameThumbRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0px; border: none; object-fit: cover; opacity: 0;" />
     <img ref="{{ frameImgRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 0px; border: none; object-fit: cover; opacity: 0;" />
     <div ref="{{ frameEmbedRef }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; border-radius: 0px; border: none; opacity: 0; visibility: hidden;">
@@ -133,13 +140,6 @@
     </div>
     <div ref="{{ frameNoteRef }}" style="position: absolute; top: 0; left: 0; right: 0; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 10px 24px; box-sizing: border-box; font-family: var(--frame-note-font, 'DM Mono', ui-monospace, monospace); font-size: var(--frame-note-size, 11px); letter-spacing: var(--frame-note-tracking, 0.02em); color: var(--frame-note-color, #8a8a8a); text-align: center;">
       <span ref="{{ frameNoteTextRef }}"></span>
-    </div>
-    <div ref="{{ frameTaglineRef }}" style="position: absolute; top: 0; left: 0; display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 32px; padding-bottom: 16px; box-sizing: border-box; opacity: 0;">
-      <div style="flex: 1 1 320px; min-width: 0;">
-        <div ref="{{ frameTaglineTextRef }}" style="font-family: var(--frame-tagline-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-tagline-weight, 400); font-size: var(--frame-tagline-size, 20px); line-height: var(--frame-tagline-line-height, 1.3); letter-spacing: var(--frame-tagline-tracking, -0.01em); text-transform: var(--frame-tagline-transform, none); text-wrap: balance; color: var(--frame-tagline-color, #111111);"></div>
-        <div ref="{{ frameTaglineSubRef }}" style="display: none; margin-top: 8px; font-family: var(--frame-tagline-sub-font, 'DM Mono', ui-monospace, monospace); font-size: var(--frame-tagline-sub-size, 13px); line-height: 1.4; text-wrap: pretty; color: var(--frame-tagline-sub-color, #8a8a8a);"></div>
-      </div>
-      <a ref="{{ frameCtaRef }}" style="display: none; flex: 0 0 auto; padding: var(--frame-cta-padding, 6px 14px); border: var(--frame-cta-border, 1px solid #111111); border-radius: 999px; background: var(--frame-cta-bg, transparent); box-shadow: var(--frame-cta-shadow, none); color: var(--frame-cta-color, #111111); font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); text-transform: var(--frame-btn-transform, uppercase); letter-spacing: var(--frame-btn-tracking, 0.08em); font-size: var(--frame-cta-size, var(--frame-btn-size, 10px)); text-decoration: none; white-space: nowrap;" style-hover="background: var(--frame-cta-hover-bg, #111111); color: var(--frame-cta-hover-color, #ffffff);"></a>
     </div>
     <button ref="{{ closeBtnRef }}" type="button" aria-label="Close" onClick="{{ close }}" style="position: absolute; top: 0; left: 0; height: 56px; display: flex; align-items: center; padding: 0 20px 0 24px; background: none; border: none; font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); font-size: var(--frame-btn-size, 11px); letter-spacing: var(--frame-btn-tracking, 0.08em); text-transform: var(--frame-btn-transform, uppercase); white-space: nowrap; color: #8a8a8a; cursor: pointer;" style-hover="color: #111111;"><span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; "><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></span></button>
     <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 24px 0 20px; white-space: nowrap; font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); font-size: var(--frame-btn-size, 11px); letter-spacing: var(--frame-btn-tracking, 0.08em); text-transform: var(--frame-btn-transform, uppercase); color: var(--frame-btn-color, #8a8a8a);" style-hover="color: var(--frame-btn-hover-color, #111111);"><span style="padding: var(--frame-btn-padding, 0); border: var(--frame-btn-border, none); border-radius: 999px; background: var(--frame-btn-bg, transparent);">View Source</span></a>
@@ -466,7 +466,7 @@ class Component extends DCLogic {
     const frameThumb = this.frameThumbRef.current;
     const frameEmbed = this.frameEmbedRef.current;
     const frameIframe = this.frameIframeRef.current;
-    const fadeIns = [this.frameNoteRef.current, this.frameTaglineRef.current, this.closeBtnRef.current, this.sourceLinkRef.current];
+    const fadeIns = [this.frameNoteRef.current, this.closeBtnRef.current, this.sourceLinkRef.current];
 
     fadeIns.forEach((el) => {
       if (!el) return;
@@ -475,6 +475,18 @@ class Component extends DCLogic {
     });
     const target = this.computeFrameTarget();
     const extraTop = this.prepareFrame(card, target);
+    // The headline row sits behind the content layers, so it can show during
+    // the open: the content uncovers it as it moves down, never overlaps.
+    const taglineRow = this.frameTaglineRef.current;
+    if (taglineRow) {
+      taglineRow.style.transition = "none";
+      taglineRow.style.opacity = "0";
+    }
+    const ctaBtn = this.frameCtaRef.current;
+    if (ctaBtn) {
+      ctaBtn.style.transition = "none";
+      ctaBtn.style.opacity = "0";
+    }
     // Zoom the already-drawn page straight out of the card. If it isn't
     // ready yet, fall back to growing the card's thumbnail and fading the
     // page in once it is.
@@ -558,6 +570,19 @@ class Component extends DCLogic {
       if (frameIframe && liveUrl) {
         frameIframe.style.transition = "transform " + OPEN_MS + "ms " + EASE;
         frameIframe.style.transform = this.embedCoverTransform(this.embedW, this.embedH);
+      }
+
+      // Slightly late: in the first frames the frame is still narrower than
+      // the headline, which would poke out beside the content.
+      if (taglineRow) {
+        taglineRow.style.transition = "opacity 250ms " + EASE + " 150ms";
+        taglineRow.style.opacity = "1";
+      }
+      // Later still: the button sits at the row's far right, which the frame
+      // only reaches about halfway through.
+      if (ctaBtn) {
+        ctaBtn.style.transition = "opacity 250ms " + EASE + " 450ms";
+        ctaBtn.style.opacity = "1";
       }
 
       fadeIns.forEach((el) => {

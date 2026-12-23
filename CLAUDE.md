@@ -112,7 +112,8 @@ Added 2026-12 at the user's request; the empty placeholder cards
 (proj-5/6) were removed then, leaving 5 cards. This supersedes older
 mentions of "6 cards", proj-1 being first, and a single shared iframe.
 - Card image `images/Outreach-selection.png`: the app icon alone on
-  `#F4F4F2` (on near-black the icon's black bubble vanishes).
+  deep green `#0C4517` (the design's mint-800), 330px of 960 wide to match the
+  other logos (user's pick; near-black hides the black bubble).
 - `mockups/outreach.html` is the user's Claude Design "Outreach redesign
   with ChurnSpotter" (`project/Outreach.dc.html`), with its runtime and
   design system in `mockups/outreach/` and logos in `mockups/assets/`.

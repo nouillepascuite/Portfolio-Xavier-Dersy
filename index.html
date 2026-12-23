@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@700;900&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@700;900&family=Newsreader:opsz,wght@6..72,400&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet" />
 <style>
   html, body { margin: 0; padding: 0; background: #ffffff; scrollbar-width: none; -ms-overflow-style: none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
@@ -135,6 +135,40 @@
       --frame-cta-size: 12px;
     }
   }
+  /* ChurnSpotter design system: ink, one mint accent, hard offset shadow. */
+  [data-frame-theme="churnspotter"] {
+    --frame-content-border-width: 0px;
+    --frame-content-radius: 14px;
+    --frame-content-shadow: 0 0 0 1px #0B0B0B, 4px 4px 0 1px #0B0B0B;
+    --frame-tagline-font: "Anton", "Haettenschweiler", "Arial Narrow", sans-serif;
+    --frame-tagline-color: #0B0B0B;
+    --frame-tagline-size: clamp(28px, 2.7vw, 38px);
+    --frame-tagline-line-height: 1.05;
+    --frame-tagline-tracking: -0.02em;
+    --frame-tagline-sub-font: "Space Grotesk", "Helvetica Neue", sans-serif;
+    --frame-tagline-sub-size: 17px;
+    --frame-tagline-sub-color: #5C5C5C;
+    --frame-btn-font: "Space Grotesk", "Helvetica Neue", sans-serif;
+    --frame-btn-weight: 600;
+    --frame-btn-tracking: 0;
+    --frame-btn-transform: none;
+    --frame-cta-padding: 10px 20px;
+    --frame-cta-size: 14px;
+    --frame-cta-border: 1px solid #0B0B0B;
+    --frame-cta-color: #0B0B0B;
+    --frame-cta-bg: #9CF3AB;
+    --frame-cta-shadow: 3px 3px 0 #0B0B0B;
+    --frame-cta-hover-bg: #5FE578;
+    --frame-cta-hover-color: #0B0B0B;
+  }
+  @media (max-width: 699px) {
+    [data-frame-theme="churnspotter"] {
+      --frame-tagline-size: 26px;
+      --frame-tagline-sub-size: 14px;
+      --frame-cta-padding: 7px 14px;
+      --frame-cta-size: 12px;
+    }
+  }
 </style>
 <script src="./image-slot.js"></script>
 </helmet>
@@ -159,7 +193,7 @@
       <div onClick="{{ open }}" data-image="images/What%20Can%20I%20Cook-selection.png" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
         <image-slot id="proj-3" shape="rect" fit="cover" placeholder="project 03" src="images/What%20Can%20I%20Cook-selection.png"></image-slot>
       </div>
-      <div onClick="{{ open }}" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
+      <div onClick="{{ open }}" data-live-url="mockups/churnspotter/demo.html" data-live-title="ChurnSpotter demo" data-theme="churnspotter" data-tagline="Detect at-risk shoppers in real time" data-tagline-sub="Fill a cart, then watch the merchant’s dashboard react." data-demo-cta="https://apps.shopify.com/churnspotter" data-demo-cta-label="View on Shopify" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
         <image-slot id="proj-4" shape="rect" fit="cover" placeholder="project 04" src="images/Sparkles%20Portrait%20Frame-selection.png"></image-slot>
       </div>
     </div>

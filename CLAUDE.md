@@ -160,6 +160,27 @@ of the three aid runs and the map, data and report change together.
 - `data-demo-cta-label` sets the headline button's text (default "Request
   Access"); http(s) links open in a new tab.
 
+## ChurnSpotter card (proj-4): shop on one side, dashboard on the other
+Opens `mockups/churnspotter/demo.html` (2026-12). The visitor shops in a
+sample store; the merchant dashboard beside it re-scores them live.
+- Not a redraw: `dashboard.js` is the real dashboard and onboarding screens,
+  and `cs-notification.js` the real storefront widget, both bundled from the
+  private repo `nouillepascuite/churn-spotter`. **Generated, don't edit**;
+  rebuild with `src/build.mjs` (usage at its top). It strips the
+  loader/action code, so no server code gets published; keep it that way.
+- `src/engine.js` replaces the server, in memory: the app's own `calcRisk`,
+  its default settings (except HIGH sends a scratch card) and 14 made-up
+  visitors. `src/router-stub.js` replaces react-router and App Bridge.
+- Widget differences: requests go to `engine.js` (via the `fetch` override in
+  `store.html`), and it polls every 1s instead of 5s.
+- `store.html` is an invented shop. It changes its address with
+  `replaceState`, since the widget watches the path; relative URLs must be
+  resolved before that.
+- Narrow layouts are CSS overrides in `demo.html` matching the app's inline
+  `grid-template-columns` strings; recheck them after a rebuild.
+- Time stops while the card is closed (`portfolioShown`).
+- "View on Shopify" opens https://apps.shopify.com/churnspotter.
+
 ## Hosting
 - **Railway**: https://portfolio-xavier-dersy-production.up.railway.app
 - Static site served via `npx serve` (see `package.json`'s `start` script) —
@@ -525,9 +546,8 @@ still flying to/highlighting them from the timeline, since that part of
 `selectBooking()` uses the row's own `data-lat`/`data-lng`, not the map's
 pin set.
 
-proj-2 "Brave Hearts for Ukraine", proj-3 "What Can I Cook?", proj-4
-(sparkles icon) have no `data-live-url` yet. proj-5 and proj-6 are still
-empty placeholders. None currently have `data-repo` set.
+proj-3 "What Can I Cook?" is the only card without a `data-live-url`. None
+currently have `data-repo` set.
 
 `Portfolio-export.dc.html` has drifted significantly from `index.html`
 (still has the old lightbox code, placeholder name/email, different

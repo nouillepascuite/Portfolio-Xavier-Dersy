@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample store</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #22262b; background: #fff; font: 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; height: 52px; background: #fff; border-bottom: 1px solid #e6e8ea; }
+  header button { border: 0; background: none; padding: 8px 0; }
+  .name { font-weight: 600; font-size: 15px; }
+  main { padding: 20px 20px 110px; }
+  h1 { margin: 0 0 16px; font-size: 20px; font-weight: 600; line-height: 1.25; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+  .item { border: 0; background: none; padding: 0; text-align: left; }
+  .pic { display: block; background: var(--c); border-radius: 4px; }
+  .pic svg { display: block; width: 100%; height: auto; }
+  .item .pic { margin-bottom: 8px; }
+  .item:hover .t { text-decoration: underline; }
+  .p { color: #666d75; }
+  .t, .p { display: block; }
+  .back { border: 0; background: none; padding: 0 0 14px; color: #666d75; }
+  .buy { width: 100%; height: 46px; margin-top: 16px; border: 0; border-radius: 4px; background: #22262b; color: #fff; font-weight: 600; }
+  .buy:hover { background: #3a4048; }
+  .one .pic { max-width: 380px; margin: 0 auto 18px; }
+  .row { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #e6e8ea; }
+  .total { display: flex; justify-content: space-between; padding-top: 14px; font-weight: 600; }
+  :focus-visible { outline: 2px solid #22262b; outline-offset: 2px; }
+  /* The live widget keeps its message on one line; this panel is narrower than most phones. */
+  #cs-notif [data-cs-msg] { white-space: normal !important; }
+</style>
+</head>
+<body>
+<header><button type="button" class="name" data-go="/">Sample store</button><button type="button" data-go="/cart">Cart (<span id="n">0</span>)</button></header>
+<main id="main"></main>
+<script>
+// A made-up shop. Addresses change with replaceState, which is what the widget watches.
+var S = '<svg viewBox="0 0 100 100" aria-hidden="true">';
+var ITEMS = {
+  mug: ['Mug', 18, '#dfe7ea', '<path fill="#54707c" d="M28 34h38v26a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12z"/><path fill="none" stroke="#54707c" stroke-width="5" d="M66 41h5a8 8 0 0 1 0 17h-5"/>'],
+  vase: ['Vase', 42, '#efe3dc', '<path fill="#a8644a" d="M43 22h14v12c0 5 13 12 13 26 0 11-7 18-12 18H42c-5 0-12-7-12-18 0-14 13-21 13-26z"/>'],
+  bowl: ['Bowl', 26, '#e6eadd', '<path fill="#6f7f4f" d="M22 42h56c0 17-10 27-20 29v4H42v-4c-10-2-20-12-20-29z"/>'],
+  plate: ['Plate', 22, '#e8e4ee', '<circle cx="50" cy="50" r="29" fill="#776a94"/><circle cx="50" cy="50" r="18" fill="none" stroke="#e8e4ee" stroke-width="2"/>'],
+  jug: ['Jug', 38, '#f1e8d3', '<path fill="#b38a2e" d="M34 24h27l-3 14c8 5 11 12 11 21 0 10-6 17-12 17H40c-6 0-12-7-12-17 0-9 3-16 9-21z"/><path fill="none" stroke="#b38a2e" stroke-width="5" d="M62 33h6c8 0 10 14 2 22"/>'],
+  candle: ['Candle', 16, '#dde8e4', '<rect x="38" y="40" width="24" height="36" rx="2" fill="#3f7565"/><path fill="#d9973f" d="M50 20c6 8 6 15 0 17-6-2-6-9 0-17z"/>']
+};
+var cart = {}, main = document.getElementById('main');
+function pic(k) { return '<span class="pic" style="--c:' + ITEMS[k][2] + '">' + S + ITEMS[k][3] + '</svg></span>'; }
+function count() { return Object.values(cart).reduce(function (a, b) { return a + b; }, 0); }
+function go(path) {
+  history.replaceState(null, '', path);
+  var k = path.split('/products/')[1];
+  if (k) main.innerHTML = '<button type="button" class="back" data-go="/">← All products</button><div class="one">' + pic(k) + '<h1 style="margin:0">' + ITEMS[k][0] + '</h1><span class="p">$' + ITEMS[k][1] + '</span><button type="button" class="buy" data-add="' + k + '">Add to cart</button></div>';
+  else if (path === '/cart') {
+    var sum = 0, rows = Object.keys(cart).map(function (c) { sum += cart[c] * ITEMS[c][1]; return '<div class="row">' + pic(c) + '<span>' + ITEMS[c][0] + ' × ' + cart[c] + '</span><span>$' + cart[c] * ITEMS[c][1] + '</span></div>'; }).join('');
+    main.innerHTML = '<button type="button" class="back" data-go="/">← Keep shopping</button><h1>Cart</h1>' + (rows ? rows + '<div class="total"><span>Total</span><span>$' + sum + '</span></div><button type="button" class="buy" data-pay>Check out</button>' : '<p class="p">Your cart is empty.</p>');
+  } else main.innerHTML = '<h1>All products</h1><div class="grid">' + Object.keys(ITEMS).map(function (i) { return '<button type="button" class="item" data-go="/products/' + i + '">' + pic(i) + '<span class="t">' + ITEMS[i][0] + '</span><span class="p">$' + ITEMS[i][1] + '</span></button>'; }).join('') + '</div>';
+  document.getElementById('n').textContent = count();
+  scrollTo(0, 0);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go) go(b.dataset.go);
+  if (b.dataset.add) { cart[b.dataset.add] = (cart[b.dataset.add] || 0) + 1; go('/cart'); }
+  if ('pay' in b.dataset) { b.disabled = true; b.textContent = 'The demo stops here'; }
+});
+// Resolved before the address changes, or it would be looked up under /products/.
+var widget = document.createElement('script');
+widget.src = new URL('cs-notification.js', location.href).href;
+go('/');
+
+// What the widget expects on a Shopify page. Its requests go to the demo page
+// around this one (src/engine.js), never to the network.
+window.Shopify = { shop: 'sample-store.example' };
+window.fetch = function (url, o) {
+  var data = url === '/cart.js' ? { item_count: count() } : parent.CS.handle(url, o && o.body ? JSON.parse(o.body) : null);
+  return Promise.resolve({ ok: true, json: function () { return Promise.resolve(data); } });
+};
+document.body.appendChild(widget);
+</script>
+</body>
+</html>

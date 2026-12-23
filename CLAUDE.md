@@ -111,9 +111,9 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 Added 2026-12 at the user's request; the empty placeholder cards
 (proj-5/6) were removed then, leaving 5 cards. This supersedes older
 mentions of "6 cards", proj-1 being first, and a single shared iframe.
-- Card image `images/Outreach-selection.png`: the app icon alone on
-  deep green `#0C4517` (the design's mint-800), 330px of 960 wide to match the
-  other logos (user's pick; near-black hides the black bubble).
+- Card image `images/Outreach-selection.png`: a full black speech bubble (the app icon's
+  corner style, sharp bottom-left), 330px of 960 wide, on mint `#9CF3AB`
+  (user's picks). The logo in the Claude Design project is unchanged.
 - `mockups/outreach.html` is the user's Claude Design "Outreach redesign
   with ChurnSpotter" (`project/Outreach.dc.html`), with its runtime and
   design system in `mockups/outreach/` and logos in `mockups/assets/`.

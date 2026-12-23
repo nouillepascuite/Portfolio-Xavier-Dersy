@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@700;800&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@700;900&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet" />
 <style>
   html, body { margin: 0; padding: 0; background: #ffffff; scrollbar-width: none; -ms-overflow-style: none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
@@ -48,10 +48,19 @@
     --frame-content-border-width: 0px;
     --frame-content-radius: 22px;
     --frame-content-shadow: 0 0 0 2px #38201A, 4px 4px 0 2px #38201A;
+    /* Headline: the display recipe from the Where Am I Going Claude Design
+       project (.u-display / its marketing headlines) - black-weight caps,
+       tight leading and tracking - with a Newsreader sub-line, as there. */
     --frame-tagline-font: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
-    --frame-tagline-weight: 800;
+    --frame-tagline-weight: 900;
     --frame-tagline-color: #38201A;
-    --frame-tagline-size: 22px;
+    --frame-tagline-size: clamp(26px, 2.5vw, 36px);
+    --frame-tagline-line-height: 0.92;
+    --frame-tagline-tracking: -0.03em;
+    --frame-tagline-transform: uppercase;
+    --frame-tagline-sub-font: "Newsreader", Georgia, "Times New Roman", serif;
+    --frame-tagline-sub-size: 19px;
+    --frame-tagline-sub-color: rgba(56, 32, 26, 0.70);
     --frame-note-font: "Newsreader", Georgia, "Times New Roman", serif;
     --frame-note-size: 13px;
     --frame-note-tracking: 0;
@@ -66,7 +75,8 @@
     --frame-btn-padding: 7px 14px;
     --frame-btn-border: 2px solid #38201A;
     --frame-btn-bg: #FFFFFF;
-    --frame-cta-padding: 7px 14px;
+    --frame-cta-padding: 10px 20px;
+    --frame-cta-size: 14px;
     --frame-cta-border: 2px solid #38201A;
     --frame-cta-color: #38201A;
     --frame-cta-bg: #FFF964;
@@ -75,7 +85,12 @@
     --frame-cta-hover-color: #FFF9EF;
   }
   @media (max-width: 699px) {
-    [data-frame-theme="where-am-i-going"] { --frame-tagline-size: 17px; }
+    [data-frame-theme="where-am-i-going"] {
+      --frame-tagline-size: 24px;
+      --frame-tagline-sub-size: 15px;
+      --frame-cta-padding: 7px 14px;
+      --frame-cta-size: 12px;
+    }
   }
 </style>
 <script src="./image-slot.js"></script>
@@ -89,7 +104,7 @@
       </header>
     </div>
     <div ref="{{ gridRef }}" id="project-row" style="display: flex; flex-direction: var(--row-flex-direction, row); align-items: center; gap: var(--gap, 20px); overflow-x: var(--row-overflow-x, auto); padding-top: calc(48px * var(--desktop-only, 1)); margin-top: calc(-48px * var(--desktop-only, 1)); padding-bottom: calc(128px * var(--desktop-only, 1)); margin-bottom: calc(-128px * var(--desktop-only, 1)); padding-left: calc(max(0px, calc((100% - 1000px) / 2)) * var(--desktop-only, 1)); pointer-events: var(--row-pointer-events, none);">
-      <div onClick="{{ open }}" data-image="images/Portfolio%20Showcase-selection.png" data-live-url="mockups/where-am-i-going.html" data-theme="where-am-i-going" data-tagline="Stop digging through emails for confirmations. Your bookings, on one timeline and map." data-demo-note="This is a demo with sample data — the real app is limited to Google accounts I've approved." data-demo-cta="mailto:xavier.dersy@dersy.com?subject=Access%20request%3A%20Where%20Am%20I%20Going&body=Hi%20Xavier%2C%0A%0AI%27d%20like%20access%20to%20Where%20Am%20I%20Going.%20My%20Google%20account%20email%20is%3A%20" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
+      <div onClick="{{ open }}" data-image="images/Portfolio%20Showcase-selection.png" data-live-url="mockups/where-am-i-going.html" data-theme="where-am-i-going" data-tagline="Stop digging through emails for confirmations." data-tagline-sub="Your bookings, on one timeline and map." data-demo-cta="mailto:xavier.dersy@dersy.com?subject=Access%20request%3A%20Where%20Am%20I%20Going&body=Hi%20Xavier%2C%0A%0AI%27d%20like%20access%20to%20Where%20Am%20I%20Going.%20My%20Google%20account%20email%20is%3A%20" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
         <image-slot id="proj-1" shape="rect" fit="cover" placeholder="project 01" src="images/Marketing%20Assets-selection.png"></image-slot>
       </div>
       <div onClick="{{ open }}" data-image="images/Component%20Sheet-selection.png" style="display: block; position: relative; width: var(--card-width, 320px); aspect-ratio: 320 / 460; flex-shrink: 0; pointer-events: auto; background: #fbfbfb; cursor: pointer; will-change: transform; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1100ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);" style-hover="transform: translateY(calc(var(--lift, 14px) * -1)); box-shadow: var(--dx, -120px) calc(var(--lift, 14px) * 3.4) var(--blur, 70px) rgba(0, 0, 0, var(--alpha, 0.24));">
@@ -118,9 +133,14 @@
     </div>
     <div ref="{{ frameNoteRef }}" style="position: absolute; top: 0; left: 0; right: 0; display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 10px 24px; box-sizing: border-box; font-family: var(--frame-note-font, 'DM Mono', ui-monospace, monospace); font-size: var(--frame-note-size, 11px); letter-spacing: var(--frame-note-tracking, 0.02em); color: var(--frame-note-color, #8a8a8a); text-align: center;">
       <span ref="{{ frameNoteTextRef }}"></span>
-      <a ref="{{ frameNoteCtaRef }}" style="flex-shrink: 0; padding: var(--frame-cta-padding, 6px 14px); border: var(--frame-cta-border, 1px solid #111111); border-radius: 999px; background: var(--frame-cta-bg, transparent); box-shadow: var(--frame-cta-shadow, none); color: var(--frame-cta-color, #111111); font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); text-transform: var(--frame-btn-transform, uppercase); letter-spacing: var(--frame-btn-tracking, 0.08em); font-size: var(--frame-btn-size, 10px); text-decoration: none; white-space: nowrap;" style-hover="background: var(--frame-cta-hover-bg, #111111); color: var(--frame-cta-hover-color, #ffffff);"></a>
     </div>
-    <div ref="{{ frameTaglineRef }}" style="position: absolute; top: 0; left: 0; display: none; padding-bottom: 16px; box-sizing: border-box; font-family: var(--frame-tagline-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-tagline-weight, 400); font-size: var(--frame-tagline-size, 20px); line-height: 1.3; letter-spacing: -0.01em; color: var(--frame-tagline-color, #111111); opacity: 0;"></div>
+    <div ref="{{ frameTaglineRef }}" style="position: absolute; top: 0; left: 0; display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 32px; padding-bottom: 16px; box-sizing: border-box; opacity: 0;">
+      <div style="flex: 1 1 320px; min-width: 0;">
+        <div ref="{{ frameTaglineTextRef }}" style="font-family: var(--frame-tagline-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-tagline-weight, 400); font-size: var(--frame-tagline-size, 20px); line-height: var(--frame-tagline-line-height, 1.3); letter-spacing: var(--frame-tagline-tracking, -0.01em); text-transform: var(--frame-tagline-transform, none); text-wrap: balance; color: var(--frame-tagline-color, #111111);"></div>
+        <div ref="{{ frameTaglineSubRef }}" style="display: none; margin-top: 8px; font-family: var(--frame-tagline-sub-font, 'DM Mono', ui-monospace, monospace); font-size: var(--frame-tagline-sub-size, 13px); line-height: 1.4; text-wrap: pretty; color: var(--frame-tagline-sub-color, #8a8a8a);"></div>
+      </div>
+      <a ref="{{ frameCtaRef }}" style="display: none; flex: 0 0 auto; padding: var(--frame-cta-padding, 6px 14px); border: var(--frame-cta-border, 1px solid #111111); border-radius: 999px; background: var(--frame-cta-bg, transparent); box-shadow: var(--frame-cta-shadow, none); color: var(--frame-cta-color, #111111); font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); text-transform: var(--frame-btn-transform, uppercase); letter-spacing: var(--frame-btn-tracking, 0.08em); font-size: var(--frame-cta-size, var(--frame-btn-size, 10px)); text-decoration: none; white-space: nowrap;" style-hover="background: var(--frame-cta-hover-bg, #111111); color: var(--frame-cta-hover-color, #ffffff);"></a>
+    </div>
     <button ref="{{ closeBtnRef }}" type="button" onClick="{{ close }}" style="position: absolute; top: 0; left: 0; height: 56px; display: flex; align-items: center; padding: 0 20px 0 24px; background: none; border: none; font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); font-size: var(--frame-btn-size, 11px); letter-spacing: var(--frame-btn-tracking, 0.08em); text-transform: var(--frame-btn-transform, uppercase); white-space: nowrap; color: var(--frame-btn-color, #8a8a8a); cursor: pointer;" style-hover="color: var(--frame-btn-hover-color, #111111);"><span style="padding: var(--frame-btn-padding, 0); border: var(--frame-btn-border, none); border-radius: 999px; background: var(--frame-btn-bg, transparent);">Close</span></button>
     <a ref="{{ sourceLinkRef }}" target="_blank" rel="noopener noreferrer" style="position: absolute; top: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 24px 0 20px; white-space: nowrap; font-family: var(--frame-btn-font, 'DM Mono', ui-monospace, monospace); font-weight: var(--frame-btn-weight, 400); font-size: var(--frame-btn-size, 11px); letter-spacing: var(--frame-btn-tracking, 0.08em); text-transform: var(--frame-btn-transform, uppercase); color: var(--frame-btn-color, #8a8a8a);" style-hover="color: var(--frame-btn-hover-color, #111111);"><span style="padding: var(--frame-btn-padding, 0); border: var(--frame-btn-border, none); border-radius: 999px; background: var(--frame-btn-bg, transparent);">View Source</span></a>
   </div>
@@ -171,8 +191,10 @@ class Component extends DCLogic {
     this.closeBtnRef = React.createRef();
     this.frameNoteRef = React.createRef();
     this.frameNoteTextRef = React.createRef();
-    this.frameNoteCtaRef = React.createRef();
+    this.frameCtaRef = React.createRef();
     this.frameTaglineRef = React.createRef();
+    this.frameTaglineTextRef = React.createRef();
+    this.frameTaglineSubRef = React.createRef();
     this.scrimRef = React.createRef();
     this.isOpen = false;
     this.openedCard = null;
@@ -255,11 +277,10 @@ class Component extends DCLogic {
   layoutNote(card, target) {
     const note = this.frameNoteRef.current;
     const text = this.frameNoteTextRef.current;
-    const cta = this.frameNoteCtaRef.current;
     const closeBtn = this.closeBtnRef.current;
     const sourceLink = this.sourceLinkRef.current;
     const demoNote = card.dataset.demoNote || "";
-    if (!note || !text || !cta || !closeBtn || !sourceLink) return FRAME_BUFFER;
+    if (!note || !text || !closeBtn || !sourceLink) return FRAME_BUFFER;
     const rowH = closeBtn.offsetHeight;
     if (!demoNote) {
       note.style.display = "none";
@@ -267,8 +288,6 @@ class Component extends DCLogic {
     }
     note.style.display = "flex";
     text.textContent = demoNote;
-    cta.textContent = "Request Access";
-    cta.href = card.dataset.demoCta || "#";
     // Explicit, not cascaded from the frame: right after the frame's width
     // changes, a cascaded width can still read stale in a synchronous measure.
     note.style.width = target.w + "px";
@@ -276,9 +295,7 @@ class Component extends DCLogic {
     const sourceW = sourceLink.style.display === "none" ? 0 : sourceLink.offsetWidth;
     const reserve = Math.max(closeBtn.offsetWidth, sourceW);
     text.style.whiteSpace = "nowrap";
-    const gap = parseFloat(getComputedStyle(note).columnGap) || 0;
-    const needed = text.getBoundingClientRect().width + gap + cta.getBoundingClientRect().width;
-    if (needed <= target.w - reserve * 2) {
+    if (text.getBoundingClientRect().width <= target.w - reserve * 2) {
       note.style.top = "0px";
       note.style.height = rowH + "px";
       note.style.padding = "0 " + reserve + "px";
@@ -293,17 +310,35 @@ class Component extends DCLogic {
     return rowH + note.getBoundingClientRect().height;
   }
 
-  // Headline above the content, left-aligned with it. Returns where it ends.
+  // Headline row above the content, aligned with its edges: the headline
+  // (+ optional sub-line) on the left, the "Request Access" button on the
+  // right - or wrapped below the headline when the frame is too narrow.
+  // Returns where the row ends.
   layoutTagline(card, target, top) {
     const el = this.frameTaglineRef.current;
+    const textEl = this.frameTaglineTextRef.current;
+    const subEl = this.frameTaglineSubRef.current;
+    const cta = this.frameCtaRef.current;
+    if (!el || !textEl || !subEl || !cta) return top;
     const tagline = card.dataset.tagline || "";
-    if (!el) return top;
-    if (!tagline) {
+    const sub = card.dataset.taglineSub || "";
+    const ctaUrl = card.dataset.demoCta || "";
+    if (!tagline && !ctaUrl) {
       el.style.display = "none";
       return top;
     }
-    el.style.display = "block";
-    el.textContent = tagline;
+    el.style.display = "flex";
+    textEl.textContent = tagline;
+    subEl.textContent = sub;
+    subEl.style.display = sub ? "block" : "none";
+    if (ctaUrl) {
+      cta.textContent = "Request Access";
+      cta.href = ctaUrl;
+      cta.style.display = "inline-block";
+    } else {
+      cta.removeAttribute("href");
+      cta.style.display = "none";
+    }
     el.style.top = top + "px";
     el.style.left = FRAME_BUFFER + "px";
     el.style.width = target.w - FRAME_BUFFER * 2 + "px";
@@ -641,11 +676,13 @@ class Component extends DCLogic {
       frameEmbedRef: this.frameEmbedRef,
       frameIframeRef: this.frameIframeRef,
       frameTaglineRef: this.frameTaglineRef,
+      frameTaglineTextRef: this.frameTaglineTextRef,
+      frameTaglineSubRef: this.frameTaglineSubRef,
+      frameCtaRef: this.frameCtaRef,
       sourceLinkRef: this.sourceLinkRef,
       closeBtnRef: this.closeBtnRef,
       frameNoteRef: this.frameNoteRef,
       frameNoteTextRef: this.frameNoteTextRef,
-      frameNoteCtaRef: this.frameNoteCtaRef,
       scrimRef: this.scrimRef,
       open: this.open,
       close: this.close,

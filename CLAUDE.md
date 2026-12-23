@@ -203,8 +203,9 @@ snapped values, so properties whose snap differs from their previous value
 no animation.
 
 **A card can show a demo-disclaimer note in the frame's top row** via
-`data-demo-note` (the sentence) and `data-demo-cta` (a mailto/href URL —
-label is hardcoded "Request Access", the only case so far). Close
+`data-demo-note` (the sentence; no card uses it right now — proj-1's "This
+is a demo with sample data…" sentence was removed at the user's request,
+and its "Request Access" button moved to the headline row, below). Close
 (top-left) and View Source (top-right) never move. `layoutNote()` centers
 the note in the same 56px row between them when it fits on one line —
 with each side padded by the *wider* of Close/View Source, so it stays
@@ -224,15 +225,25 @@ width, not the frame's just-set target width) — so the note row's `width`
 is always set explicitly from the already-known `target.w` before
 measuring, never left to cascade from the frame.
 
-**A card can also show a headline above its content** via `data-tagline`
-(proj-1: "Stop digging through emails for confirmations. Your bookings, on
-one timeline and map." — picked by the user from suggestions built on the
-real app's own tagline/README). `layoutTagline()` places it right below
-the top chrome (the Close row, or the wrapped note row on mobile),
-left-aligned with the content box, in larger dark DM Mono
+**A card can also show a headline row above its content**: `data-tagline`
+(the headline), optional `data-tagline-sub` (a smaller line under it), and
+optional `data-demo-cta` (a mailto/href URL for a "Request Access" button —
+label hardcoded, the only case so far). proj-1's catchphrase — "Stop
+digging through emails for confirmations. Your bookings, on one timeline
+and map.", picked by the user from suggestions built on the real app's own
+tagline/README — is split across the two: first sentence as the headline,
+second as the sub-line, following the headline + serif-line pairing of the
+user's own Where Am I Going Claude Design project (that split was my call
+when the user asked for the catchphrase to "pop" like that design).
+`layoutTagline()` places the row right below the top chrome (the Close
+row, or the wrapped note row on mobile), spanning exactly the content
+box's width: a wrapping flex row with the text block (`flex: 1 1 320px`)
+on the left and the button on the right, vertically centered; when the
+frame is too narrow for both (phones), the button wraps below the
+headline, left-aligned. Unthemed defaults are larger dark DM Mono
 (`--frame-tagline-size`: 20px desktop / 14px mobile, judgment calls —
-overridden by a card theme, below) with
-a 16px bottom gap, and the content box starts below it. The chain is
+overridden by a card theme, below), 16px bottom gap, and the content box
+starts below the row. The chain is
 `layoutNote()` → `layoutTagline()` → `extraTop`, all measured, nothing
 hardcoded. **All frame chrome (Close, View Source, note, headline) is
 hidden during the open/close animation**: it sits where the content is
@@ -253,11 +264,19 @@ and shadow); every chrome inline style reads them as `var(--frame-x,
 <neutral default>)`, so an unthemed card falls back to the original
 DM Mono/grey look unchanged. Close and View Source wrap their label in a
 `<span>` so a theme can draw a pill around it without changing the 56px
-button row the note layout measures. The Where Am I Going theme: Hanken
-Grotesk 800 headline (22px desktop / 17px mobile — the app's h2/h3 token
-sizes, a judgment call), Newsreader for the note, Hanken Grotesk 700
-pill buttons (Close: outlined; Request Access: brand-yellow with the
-`4px 4px 0` ink "sticker" shadow), and the mockup itself sticker-framed
+button row the note layout measures. The Where Am I Going theme: the
+headline uses the display recipe from the user's Claude Design project for
+the app (artifact "Where am I going", `project/Marketing Assets.dc.html` +
+its design system's `.u-display`): Hanken Grotesk 900, uppercase,
+line-height 0.92, tracking -0.03em, `text-wrap: balance`; sized
+`clamp(26px, 2.5vw, 36px)` desktop / 24px mobile (judgment calls, picked
+so the headline stays one line on desktop down to 1024px and the mockup
+keeps most of the height — measured mockup height 672px at 1440×920, 423px
+at 1024×768, 520px on a 390px phone). Sub-line and note in Newsreader
+(19px / 15px mobile, ink at 70%), Hanken Grotesk 700 pill buttons (Close:
+outlined; Request Access: brand-yellow with the `4px 4px 0` ink "sticker"
+shadow, a bit larger in the headline row: 14px text, `10px 20px` padding
+desktop), and the mockup itself sticker-framed
 (22px radius, 2px ink outline + sticker shadow). Frame background stays
 white (the user didn't pick a cream frame). **Gotcha — the 2px ink outline
 is a box-shadow ring (`0 0 0 2px`), not a border**, and the theme sets
@@ -428,8 +447,9 @@ server-rendered, no frontend build step). The current file is produced by:
    button rendered *inside the iframe's own document*, with extra top
    padding to keep it clear of the portfolio's own "Close" button sitting
    at the same corner. Per explicit request, that moved out of the mockup
-   entirely and into the portfolio's own frame chrome (`index.html`) — see
-   "Project slots" below. This file is now the real app's markup/CSS/JS
+   entirely and into the portfolio's own frame chrome (`index.html`; since
+   then the sentence was dropped and only the "Request Access" button
+   remains, in the headline row). This file is now the real app's markup/CSS/JS
    completely unmodified in that respect (only the sync-button/map/
    asset-path patches described above remain).
 

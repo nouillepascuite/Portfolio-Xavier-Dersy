@@ -2,9 +2,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { getSnapshot, subscribe, refresh, save } from "./engine.js";
 
-let view = "/app";
+let view = "/app/onboarding"; // as on a new install
 const viewers = new Set();
-export function go(v) { view = v; viewers.forEach((f) => f()); }
+export const onView = (f) => viewers.add(f);
+export function go(v) { view = v; viewers.forEach((f) => f(v)); }
 export const useView = () => useSyncExternalStore((f) => { viewers.add(f); return () => viewers.delete(f); }, () => view);
 
 export const useLoaderData = () => useSyncExternalStore(subscribe, getSnapshot);

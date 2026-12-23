@@ -67,10 +67,18 @@
     /* 25% more room for the store on a very small frame */
     #store { width: 125%; height: 125%; transform: scale(.8); transform-origin: 0 0; }
   }
+  /* Onboarding fills the frame. The store keeps its size underneath, already loaded. */
+  body[data-view="onboarding"] .merchant { grid-area: 1 / 1 / -1 / -1; visibility: visible; }
+  body[data-view="onboarding"] :is(.bar, .store) { visibility: hidden; }
+  /* Placed by hand, or the grid moves them to new rows below the onboarding. */
+  @media (min-width: 700px) { .bar { grid-row: 1; } .store { grid-area: 2 / 1; } }
+  /* Next stays in view when a step is taller than the frame. */
+  body[data-view="onboarding"] #dash .cs-dashboard > div > :nth-child(2) { overflow: clip !important; }
+  body[data-view="onboarding"] #dash .cs-dashboard > div > :nth-child(2) > :last-child { position: sticky; bottom: 0; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body class="cs-dashboard" data-side="store">
+<body class="cs-dashboard" data-side="store" data-view="onboarding">
   <div class="bar">
     <b>You are the shopper</b>
     <div class="tabs"><button type="button" data-tab="store">Store</button><button type="button" data-tab="merchant">Dashboard</button></div>

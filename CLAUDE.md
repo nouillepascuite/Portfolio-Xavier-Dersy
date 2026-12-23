@@ -178,7 +178,11 @@ sample store; the merchant dashboard beside it re-scores them live.
   resolved before that.
 - Narrow layouts are CSS overrides in `demo.html` matching the app's inline
   `grid-template-columns` strings; recheck them after a rebuild.
-- Time stops while the card is closed (`portfolioShown`).
+- Every page load starts on the onboarding, full width (`data-view` on
+  `body`), with nudges already on. Finishing it shows the store and dashboard
+  (the store first on phones). "Watch onboarding again" does the same.
+- Time stops while the card is closed (`portfolioShown`) or the onboarding
+  is showing.
 - "View on Shopify" opens https://apps.shopify.com/churnspotter.
 
 ## Hosting
@@ -302,11 +306,10 @@ measuring, never left to cascade from the frame.
 **A card can also show a headline row above its content**: `data-tagline`
 (the headline), optional `data-tagline-sub` (a smaller line under it), and
 optional `data-demo-cta` (a mailto/href URL for a "Request Access" button —
-label hardcoded, the only case so far). proj-1's catchphrase — "Stop
-digging through emails for confirmations. Your bookings, on one timeline
-and map.", picked by the user from suggestions built on the real app's own
-tagline/README — is split across the two: first sentence as the headline,
-second as the sub-line, following the headline + serif-line pairing of the
+label hardcoded, the only case so far). proj-1's catchphrase is the one on the Story/Reel cover in the user's Where
+Am I Going Claude Design project: "Stop digging through your email." as the
+headline, "Every flight, hotel, train, gig and dinner you've booked. Found,
+sorted, mapped." as the sub-line, following the headline + serif-line pairing of the
 user's own Where Am I Going Claude Design project (that split was my call
 when the user asked for the catchphrase to "pop" like that design).
 `layoutTagline()` places the row right below the top chrome (the Close
@@ -354,7 +357,7 @@ headline uses the display recipe from the user's Claude Design project for
 the app (artifact "Where am I going", `project/Marketing Assets.dc.html` +
 its design system's `.u-display`): Hanken Grotesk 900, uppercase,
 line-height 0.92, tracking -0.03em, `text-wrap: balance`; sized
-`clamp(26px, 2.5vw, 36px)` desktop / 24px mobile (judgment calls, picked
+`clamp(20px, 1.8vw, 26px)` desktop / 20px mobile (judgment calls, picked
 so the headline stays one line on desktop down to 1024px and the mockup
 keeps most of the height — measured mockup height 672px at 1440×920, 423px
 at 1024×768, 520px on a 390px phone). Sub-line and note in Newsreader

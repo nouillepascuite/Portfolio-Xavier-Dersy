@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import Dashboard from "cs/app/routes/app._index.tsx";
 import Onboarding from "cs/app/routes/app.onboarding.tsx";
 import { RiskBadge } from "cs/app/components/dashboard/RiskBadge.tsx";
-import { useLoaderData, useView } from "./router-stub.js";
+import { onView, useLoaderData, useView } from "./router-stub.js";
 import * as engine from "./engine.js";
 
 const store = document.getElementById("store");
@@ -45,6 +45,8 @@ tab("store");
 
 // Scroll the panel only; a real #hash would also move the portfolio page.
 document.getElementById("dash").addEventListener("click", (e) => {
+  // Each onboarding step starts at its top.
+  if (onboarding && /^(Next|Back|Skip setup)$/.test(e.target.closest("button")?.textContent)) e.currentTarget.scrollTop = 0;
   const a = e.target.closest('a[href^="#"]');
   if (!a) return;
   e.preventDefault();
@@ -53,7 +55,18 @@ document.getElementById("dash").addEventListener("click", (e) => {
   box.scrollBy({ top: to.getBoundingClientRect().top - box.getBoundingClientRect().top - 16, behavior: "smooth" });
 });
 
-if (embedded) engine.setPaused(true); else engine.newVisitor();
+// Shopper time only runs while the card is open and the store is on screen.
+let shown = !embedded, onboarding = true;
+const pause = () => engine.setPaused(!shown || onboarding);
+pause();
+// The onboarding fills the frame; finishing it shows the store and dashboard.
+onView((v) => {
+  onboarding = v !== "/app";
+  document.body.dataset.view = onboarding ? "onboarding" : "demo";
+  document.getElementById("dash").scrollTop = 0;
+  if (!onboarding) tab("store");
+  pause();
+});
 window.addEventListener("message", (e) => {
-  if (e.origin === location.origin && e.source === window.parent && e.data && "portfolioShown" in e.data) engine.setPaused(!e.data.portfolioShown);
+  if (e.origin === location.origin && e.source === window.parent && e.data && "portfolioShown" in e.data) { shown = !!e.data.portfolioShown; pause(); }
 });

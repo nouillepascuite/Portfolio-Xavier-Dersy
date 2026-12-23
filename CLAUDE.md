@@ -262,7 +262,8 @@ properties (tagline/note/button fonts, colors, the pill borders/
 backgrounds of Close/View Source/Request Access, the content box's radius
 and shadow); every chrome inline style reads them as `var(--frame-x,
 <neutral default>)`, so an unthemed card falls back to the original
-DM Mono/grey look unchanged. Close and View Source wrap their label in a
+DM Mono/grey look unchanged. Close is an X icon (user's request) with `aria-label="Close"`, in a
+32px circle that a theme can outline. Close and View Source wrap their content in a
 `<span>` so a theme can draw a pill around it without changing the 56px
 button row the note layout measures. The Where Am I Going theme: the
 headline uses the display recipe from the user's Claude Design project for

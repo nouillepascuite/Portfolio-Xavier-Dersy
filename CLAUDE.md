@@ -451,11 +451,15 @@ tiers" on top, in priority order:
 3. **Blank** — if neither, the thumbnail just fades out over half the
    open duration, settling to the intentional blank frame.
 
-A card can also carry `data-repo` (a GitHub URL) independently of which
-content tier it uses — this shows/hides a "View Source" link, top-right
-(mirroring "Close," top-left), opening in a new tab. It has no bearing on
-which content tier is shown; a project can have a repo link with a static
-picture, a live embed, or nothing at all.
+A card can also carry `data-repo` (a GitHub URL): this shows a "GitHub"
+link in the headline row, just before the demo button (at the right edge
+of its own row on a card with no headline), opening in a new tab. It
+replaced the old "View Source" link in the frame's top-right corner;
+older mentions of View Source above mean that removed link. It has no
+bearing on which content tier is shown. **Only set it for public repos**
+(a private one is a 404 for visitors). Where Am I Going and What Can I Cook
+have one. The user wants Brave Hearts and ChurnSpotter kept private;
+Outreach has no repo.
 
 Project slots filled so far: proj-1 "Where Am I Going" has `data-live-url`
 pointing to `mockups/where-am-i-going.html`, built because the real app
@@ -549,8 +553,8 @@ still flying to/highlighting them from the timeline, since that part of
 `selectBooking()` uses the row's own `data-lat`/`data-lng`, not the map's
 pin set.
 
-proj-3 "What Can I Cook?" is the only card without a `data-live-url`. None
-currently have `data-repo` set.
+proj-3 "What Can I Cook?" is the only card without a `data-live-url`, and
+has a `data-repo`, as does proj-1.
 
 `Portfolio-export.dc.html` has drifted significantly from `index.html`
 (still has the old lightbox code, placeholder name/email, different

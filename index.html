@@ -16,6 +16,13 @@
   #project-row { scrollbar-width: none; -ms-overflow-style: none; }
   #project-row::-webkit-scrollbar { width: 0; height: 0; display: none; }
   a { color: #111111; text-decoration: none; }
+  /* image-slot's drop-target ring only hides itself via [data-filled], which
+     the component sets through window.omelette's write bridge — absent
+     outside Claude Design's own editor, so the ring stays visible here on
+     every slot. It was invisible by accident against the darker tiles; hide
+     it outright since this page is read-only (see image-slot.js's own
+     "Known limitation" note). */
+  image-slot::part(ring) { display: none; }
   a:hover { color: #111111; }
   :root {
     --desktop-only: 1;

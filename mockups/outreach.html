@@ -33,24 +33,45 @@ window.embedReady = new Promise((resolve) => {
 html,body{margin:0;height:100%;background:var(--surface-page)}
 a{color:var(--text-link);text-decoration:underline;text-underline-offset:2px}
 a:hover{color:var(--text-link-hover)}
-/* Portfolio embed only: the design is desktop-only, so on a phone drop the
-   sidebar, stack the store list over the detail and let the top bar wrap. */
+/* Portfolio embed only: the design is desktop-only. On a phone the list and
+   the store are two screens (data-screen), and the sidebar is a menu. */
+.ol-phone, .ol-scrim { display: none; }
 @media (max-width: 699px) {
-  aside { display: none !important; }
-  .ol-split { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: 36% minmax(0, 1fr); }
-  .ol-split > * { min-width: 0; border-right: none !important; }
-  body { zoom: 0.75; }
-  div:has(> aside) { height: calc(100vh / 0.75) !important; }
-  /* The top bar is the first thing in <main>, with a fixed height. */
-  main > :first-child, main > :first-child > * { height: auto !important; flex-wrap: wrap !important; row-gap: 8px; }
-  main > :first-child > * { padding: 10px !important; column-gap: 8px !important; }
-  .ol-split h1, .ol-split h2, .ol-split h3 { overflow-wrap: anywhere; font-size: 20px !important; }
-  .ol-split > :last-child > div { padding-left: 14px !important; padding-right: 14px !important; }
+  .ol-app { height: 100dvh !important; }
+  .ol-app aside { display: block !important; position: absolute; inset: 0 auto 0 0; z-index: 41; width: min(300px, 82vw) !important; overflow-y: auto; visibility: hidden; transform: translateX(-100%); transition: transform 220ms ease-out, visibility 0s 220ms; }
+  .ol-app[data-menu="open"] aside { visibility: visible; transform: none; transition: transform 220ms ease-out; }
+  .ol-app[data-menu="open"] .ol-scrim { display: block; position: absolute; inset: 0; z-index: 40; background: rgba(11, 11, 11, 0.4); }
+  .ol-app aside button { min-height: 44px; }
+  .ol-toast { width: max-content; max-width: calc(100vw - 32px); }
+  .ol-contact > * > :first-child { padding-left: 20px !important; padding-right: 20px !important; }
+
+  main > :not(.ol-phone):not(.ol-split) { display: none !important; }
+  .ol-phone { display: block; flex: none; background: var(--paper-000); border-bottom: 1px solid var(--border-subtle); }
+  .ol-phone-row { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 16px 0 4px; }
+  .ol-phone-row > button { display: flex; align-items: center; gap: 4px; min-width: 44px; height: 44px; padding: 0 10px; border: 0; background: none; color: var(--text-heading); font: 600 15px var(--font-sans); cursor: pointer; }
+  .ol-phone-row > strong { font-size: 18px; letter-spacing: -0.02em; color: var(--text-heading); }
+  .ol-phone-busy { margin-left: auto; min-width: 0; overflow: hidden; }
+  .ol-phone-actions { display: flex; gap: 8px; padding: 0 16px 12px; }
+  .ol-phone-actions > * { flex: 1 1 auto; }
+  .ol-phone-actions button { width: 100%; }
+
+  .ol-split { grid-template-columns: minmax(0, 1fr) !important; }
+  .ol-split > * { min-width: 0; border-right: none !important; overscroll-behavior: contain; }
+  .ol-app[data-screen="list"] .ol-split > :last-child,
+  .ol-app[data-screen="store"] .ol-split > :first-child,
+  .ol-app[data-screen="store"] .ol-phone-actions { display: none; }
+  .ol-split > :last-child > div { padding: 20px 16px 40px !important; }
+  .ol-split h1 { font-size: 24px !important; overflow-wrap: anywhere; }
+  .ol-check { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
+  .ol-check > :nth-child(odd):not(:first-child) { margin-top: 10px; }
+  .ol-split > :last-child button, .ol-phone-actions button, [role="dialog"] button { min-height: 44px; }
+  /* Under 16px, iPhones zoom the whole page in when a field is tapped. */
+  input, textarea { font-size: 16px !important; }
 }
 </style>
 </helmet>
 
-<div style="display: flex; height: 100vh; position: relative; overflow: hidden; background: var(--surface-page); font-family: var(--font-sans); color: var(--text-body);">
+<div class="ol-app" data-screen="{{ screen }}" data-menu="{{ menu }}" style="display: flex; height: 100vh; position: relative; overflow: hidden; background: var(--surface-page); font-family: var(--font-sans); color: var(--text-body);">
 
   <aside style="width: var(--sidebar-width); flex: none; display: flex; flex-direction: column; background: var(--surface-inverse); border-right: 1px solid var(--border-inverse);">
     <div style="padding: 26px 22px 4px; display: flex; flex-direction: column; gap: 10px;">
@@ -92,8 +113,27 @@ a:hover{color:var(--text-link-hover)}
       <button onClick="{{ askQuit }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 32px; border-radius: var(--radius-md); border: 1px solid var(--border-inverse); background: transparent; color: var(--ink-800); font-family: var(--font-sans); font-size: var(--body-sm); font-weight: 600; cursor: pointer;" style-hover="background: var(--ink-300); color: var(--paper-000);">Quit Outreach</button>
     </div>
   </aside>
+  <div class="ol-scrim" onClick="{{ closeMenu }}"></div>
 
   <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden;">
+    <div class="ol-phone">
+      <div class="ol-phone-row">
+        <sc-if value="{{ onList }}" hint-placeholder-val="{{ true }}">
+          <button type="button" aria-label="Menu" onClick="{{ openMenu }}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"></path></svg></button>
+          <strong>{{ title }}</strong>
+        </sc-if>
+        <sc-if value="{{ onStore }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ backToList }}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"></path></svg>{{ title }}</button>
+        </sc-if>
+        <sc-if value="{{ hasBusy }}" hint-placeholder-val="{{ false }}">
+          <div class="ol-phone-busy"><x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.LivePill" size="sm" hint-size="100px,22px">{{ busyShort }}</x-import></div>
+        </sc-if>
+      </div>
+      <div class="ol-phone-actions">
+        <x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.Button" size="sm" variant="secondary" icon="scan-search" disabled="{{ researchAllDisabled }}" on-click="{{ researchAll }}" hint-size="180px,44px">Research all queued · {{ queuedCount }}</x-import>
+        <x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.Button" size="sm" icon="plus" disabled="{{ hasBusy }}" on-click="{{ openAdd }}" hint-size="110px,44px">Add stores</x-import>
+      </div>
+    </div>
     <x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.TopBar" title="{{ title }}" breadcrumb="Stores" hint-size="100%,60px">
       <sc-if value="{{ hasBusy }}" hint-placeholder-val="{{ false }}">
         <x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.LivePill" size="sm" hint-size="200px,22px">{{ busy }}</x-import>
@@ -265,7 +305,7 @@ a:hover{color:var(--text-link-hover)}
             </sc-if>
 
             <sc-if value="{{ d.showContacts }}" hint-placeholder-val="{{ true }}">
-              <x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.Card" title="Contact" eyebrow="Own pages → Hunter → manual search" padding="0" hint-size="100%,160px">
+              <div class="ol-contact"><x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.Card" title="Contact" eyebrow="Own pages → Hunter → manual search" padding="0" hint-size="100%,160px">
                 <sc-for list="{{ d.contacts }}" as="c" hint-placeholder-count="1">
                   <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--border-subtle);">
                     <div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 3px;">
@@ -298,12 +338,12 @@ a:hover{color:var(--text-link-hover)}
                     </sc-if>
                   </div>
                 </sc-if>
-              </x-import>
+              </x-import></div>
             </sc-if>
 
             <sc-if value="{{ d.hasCheck }}" hint-placeholder-val="{{ true }}">
               <x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.Card" title="Store check" eyebrow="{{ d.checkedAt }}" hint-size="100%,220px">
-                <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px 12px; align-items: start;">
+                <div class="ol-check" style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px 12px; align-items: start;">
                   <span class="cs-label" style="color: var(--text-muted); padding-top: 5px;">Categories</span>
                   <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                     <sc-for list="{{ d.types }}" as="t" hint-placeholder-count="3">
@@ -371,7 +411,7 @@ a:hover{color:var(--text-link-hover)}
   </x-import>
 
   <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 50;">
+    <div class="ol-toast" style="position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 50;">
       <x-import component-from-global-scope="ChurnSpotterDesignSystem_ebdd2a.Toast" tone="{{ toast.tone }}" on-dismiss="{{ dismissToast }}" hint-size="280px,40px">{{ toast.text }}</x-import>
     </div>
   </sc-if>
@@ -469,6 +509,7 @@ class Component extends DCLogic {
     stores: SEED, selected: "vernisclair.example", filter: "all", busy: "",
     sentToday: this.props.sentToday ?? 3, hunterLeft: 18, gmailFixed: false,
     edit: null, addOpen: false, addText: "", addResults: [], confirm: null, toast: null, quit: false,
+    storeOpen: false, menuOpen: false, // phone only
   };
 
   onResize = () => { const wide = window.innerWidth >= 1280; if (wide !== this.state.wide) this.setState({ wide }); };
@@ -587,7 +628,7 @@ class Component extends DCLogic {
         : best ? (best.generic ? `${best.email} · generic` : best.email) : "No contact found";
       return { domain: s.domain, status: s.status, tone: TONES[s.status], sub, added: fmtShort(s.addedAt),
         bg: s.domain === selected ? "var(--paper-100)" : "var(--paper-000)",
-        onSelect: () => this.setState({ selected: s.domain }) };
+        onSelect: () => this.setState({ selected: s.domain, storeOpen: true }) };
     });
 
     const store = stores.find((s) => s.domain === selected);
@@ -676,7 +717,12 @@ class Component extends DCLogic {
       h(DS.Button, { icon: "plus", disabled: !this.state.addText.trim(), onClick: () => this.addStores() }, "Add stores")) : null;
 
     return {
-      navItems, filter, onNav: (v) => this.setState({ filter: v }),
+      navItems, filter, onNav: (v) => this.setState({ filter: v, menuOpen: false }),
+      screen: store && this.state.storeOpen ? "store" : "list", onStore: !!store && this.state.storeOpen, onList: !store || !this.state.storeOpen,
+      menu: this.state.menuOpen ? "open" : "closed",
+      openMenu: () => this.setState({ menuOpen: true }), closeMenu: () => this.setState({ menuOpen: false }),
+      backToList: () => this.setState({ storeOpen: false }),
+      busyShort: busy.split(" ")[0].replace(/…$/, "") + "…",
       navProps: { style: { borderRight: 0, background: "transparent", flex: 1, padding: "12px 12px", overflow: "auto" } },
       title: filterLabel, busy, hasBusy: !!busy,
       queuedCount: count("queued"), researchAllDisabled: !!busy || !count("queued"),
@@ -688,7 +734,7 @@ class Component extends DCLogic {
       gmailNoClient: gmailStatus === "no-client", gmailButtonLabel: gmailStatus === "expired" ? "Reconnect Gmail" : "Connect Gmail",
       connectGmail: () => { this.setState({ gmailFixed: true }); this.showToast("Gmail connected."); },
       hunterLeft: this.state.hunterLeft,
-      askQuit: () => this.openConfirm({ title: "Quit Outreach?", description: "The local server shuts down. Open the app from the Dock to start it again.", action: "Quit", variant: "danger", onConfirm: () => this.setState({ quit: true }) }),
+      askQuit: () => { this.setState({ menuOpen: false }); this.openConfirm({ title: "Quit Outreach?", description: "The local server shuts down. Open the app from the Dock to start it again.", action: "Quit", variant: "danger", onConfirm: () => this.setState({ quit: true }) }); },
       quit: this.state.quit,
       rows, noRows: rows.length === 0,
       listLabel: `${rows.length} ${rows.length === 1 ? "store" : "stores"}`,
@@ -726,7 +772,7 @@ class Component extends DCLogic {
           this.showToast(`Sent to ${store.draft.to}.`);
         }) }),
       askRemove: () => this.openConfirm({ title: `Remove ${store.domain}?`, description: "The store and its research leave the list. You can add it again later.", action: "Remove store", variant: "danger",
-        onConfirm: () => this.setState((s) => ({ stores: s.stores.filter((x) => x.domain !== store.domain), selected: null })) }),
+        onConfirm: () => this.setState((s) => ({ stores: s.stores.filter((x) => x.domain !== store.domain), selected: null, storeOpen: false })) }),
       confirmOpen: !!confirm, confirm: confirm || {}, closeConfirm, confirmFooter,
       addOpen: this.state.addOpen, closeAdd, addFooter, addText: this.state.addText,
       onAddText: (e) => this.setState({ addText: e.target.value }),

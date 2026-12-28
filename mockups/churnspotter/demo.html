@@ -55,17 +55,15 @@
     .bar b { display: none; }
     #you { display: contents; }
     .tabs { order: -1; flex: 1 0 100%; }
-    .why { order: 1; flex: 1 0 100%; min-height: 36px; }
-    #again { height: 28px; padding: 0 10px; font-size: 12px; }
+    .why { flex: 1 1 0; min-width: 0; min-height: 32px; display: flex; align-items: center; line-height: 1.35; }
+    #again { height: 40px; }
     .tabs { display: flex; gap: 2px; }
-    .tabs button { flex: 1; height: 28px; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: var(--ink-800); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tabs button { flex: 1; height: 40px; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: var(--ink-800); font-size: 14px; font-weight: 600; cursor: pointer; }
     .tabs button[aria-pressed="true"] { background: var(--paper-000); color: var(--ink-050); }
     .bar { grid-row: 1; } .side { grid-row: 3; grid-column: 1; }
     .store { border: 0; }
     /* visibility, not display: the store keeps its size and the widget keeps running */
     body[data-side="store"] .merchant, body[data-side="merchant"] .store { visibility: hidden; }
-    /* 25% more room for the store on a very small frame */
-    #store { width: 125%; height: 125%; transform: scale(.8); transform-origin: 0 0; }
   }
   /* Onboarding fills the frame. The store keeps its size underneath, already loaded. */
   body[data-view="onboarding"] .merchant { grid-area: 1 / 1 / -1 / -1; visibility: visible; }

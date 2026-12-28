@@ -21,7 +21,6 @@ body { zoom: var(--z); height: calc(100dvh / var(--z)); }
   .sidebar .wc-field__description { display: none; }
 }
 @media (max-width: 640px) {
-  :root { --z: .75; }
   .mobile-layout, .app { min-height: calc(100dvh / var(--z)); }
   /* Pinned, it would hide a third of the frame. */
   .mobile-header { position: static; }

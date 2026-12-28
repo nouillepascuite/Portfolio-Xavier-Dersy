@@ -173,10 +173,13 @@
     detailAddCalendar.href = "https://calendar.google.com/calendar/render?" + calParams.toString();
 
     detailPanel.hidden = false;
+    // Portfolio demo: on a phone the details sit on the Map tab, so go there.
+    const phone = window.innerWidth <= 900;
+    if (phone) viewTabs.querySelector('[data-view="map"]').click();
     setActivePin(id);
 
     if (row.dataset.lat && row.dataset.lng && window.WAIG_MAP) {
-      window.WAIG_MAP.flyTo({ center: [parseFloat(row.dataset.lng), parseFloat(row.dataset.lat)], zoom: 10 });
+      window.WAIG_MAP.flyTo({ center: [parseFloat(row.dataset.lng), parseFloat(row.dataset.lat)], zoom: 10, offset: [0, phone ? -window.innerHeight * 0.28 : 0] });
     }
   }
 

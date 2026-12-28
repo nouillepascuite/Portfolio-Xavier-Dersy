@@ -107,6 +107,25 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 - **Re-check the core constraint after every change**: one page, no
   scroll, at common screen sizes.
 
+## Phone layout (2026-12)
+Supersedes older notes below on the mobile frame (16px margins, headline
+row on phones, 320×460 cards on phones, resize closing the frame).
+- **Home:** 3:2 cards, each with a caption (`.card-caption`: name + the
+  card's headline). `.project` wraps card and caption and is
+  `display: contents` on desktop, so desktop layout is unaffected.
+- **Opened project:** full screen under a 52px bar (Close, name, GitHub/CTA).
+  `isCompact()` = narrower than 700px *or* shorter than 500px (a phone on
+  its side). Styles hang off `[data-frame-compact]`.
+- Resizing (rotation, address bar, keyboard) refits the open project
+  (`refit()`) instead of closing it. The phone's Back button closes it
+  (`enterFullScreen()`/`leaveFullScreen()`).
+- **Demos** get about 390×612. Outreach: list and store are two screens
+  (`storeOpen`), the sidebar is a menu (`menuOpen`). Where Am I Going:
+  picking a booking switches to the Map tab, where its details are.
+- Text fields need 16px+ or iPhones zoom the page in when one is tapped.
+- `mockups/what-can-i-cook/app.css` was patched by hand to match
+  `src/demo.css`; a rebuild gives the same rules.
+
 ## Outreach card (newest, first in the row)
 Added 2026-12 at the user's request; the empty placeholder cards
 (proj-5/6) were removed then, leaving 5 cards. This supersedes older
@@ -119,8 +138,8 @@ mentions of "6 cards", proj-1 being first, and a single shared iframe.
   design system in `mockups/outreach/` and logos in `mockups/assets/`.
   Patches: sample shops/addresses replaced with fictional `.example` ones
   (the design had real businesses; keep it that way if re-importing),
-  `window.embedReady`, and a phone-only layout (no sidebar, stacked,
-  `zoom: 0.75`) since the design is desktop-only.
+  `window.embedReady`, and a phone-only layout (see "Phone layout") since
+  the design is desktop-only.
 - Each live card has its own iframe (`selectEmbed()`, created in JS inside
   the embed box), all preloaded, so both open with the zoom.
 

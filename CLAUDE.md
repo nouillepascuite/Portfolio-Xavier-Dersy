@@ -110,9 +110,10 @@ Single-page portfolio site, sourced from a Claude Design project (`.dc.html`).
 ## Phone layout (2026-12)
 Supersedes older notes below on the mobile frame (16px margins, headline
 row on phones, 320×460 cards on phones, resize closing the frame).
-- **Home:** 3:2 cards, each with a caption (`.card-caption`: name + the
-  card's headline). `.project` wraps card and caption and is
-  `display: contents` on desktop, so desktop layout is unaffected.
+- **Home:** 3:2 cards, picture only: no text under them (user's request).
+  `data-name` is the name shown in the opened project's bar.
+- `image-slot.js` sets `touch-action: none` on its image, which stopped
+  scrolls that start on a card; `index.html` overrides it. Keep that.
 - **Opened project:** full screen under a 52px bar (Close, name, GitHub/CTA).
   `isCompact()` = narrower than 700px *or* shorter than 500px (a phone on
   its side). Styles hang off `[data-frame-compact]`.

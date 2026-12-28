@@ -36,6 +36,8 @@ a:hover{color:var(--text-link-hover)}
 /* Portfolio embed only: the design is desktop-only. On a phone the list and
    the store are two screens (data-screen), and the sidebar is a menu. */
 .ol-phone, .ol-scrim { display: none; }
+/* This card is unpadded so its rows span it, which left its title on the edge. */
+.ol-contact header { padding-left: 20px !important; padding-right: 20px !important; }
 @media (max-width: 699px) {
   .ol-app { height: 100dvh !important; }
   .ol-app aside { display: block !important; position: absolute; inset: 0 auto 0 0; z-index: 41; width: min(300px, 82vw) !important; overflow-y: auto; visibility: hidden; transform: translateX(-100%); transition: transform 220ms ease-out, visibility 0s 220ms; }
@@ -43,7 +45,6 @@ a:hover{color:var(--text-link-hover)}
   .ol-app[data-menu="open"] .ol-scrim { display: block; position: absolute; inset: 0; z-index: 40; background: rgba(11, 11, 11, 0.4); }
   .ol-app aside button { min-height: 44px; }
   .ol-toast { width: max-content; max-width: calc(100vw - 32px); }
-  .ol-contact > * > :first-child { padding-left: 20px !important; padding-right: 20px !important; }
 
   main > :not(.ol-phone):not(.ol-split) { display: none !important; }
   .ol-phone { display: block; flex: none; background: var(--paper-000); border-bottom: 1px solid var(--border-subtle); }
